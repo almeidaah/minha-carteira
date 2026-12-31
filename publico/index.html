@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha Carteira: Bitcoin, B3, Revolut e imóveis em um só lugar</title>
+<meta name="description" content="Consolidador de patrimônio gratuito e privado. Some Bitcoin pela xpub, posição da B3, ações da Revolut, imóveis e veículos em reais. Seus dados ficam em um arquivo cifrado só seu.">
+<link rel="canonical" href="__SITE__/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1d5c3c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Minha Carteira">
+<meta property="og:title" content="Minha Carteira: Bitcoin, B3, Revolut e imóveis em um só lugar">
+<meta property="og:description" content="Consolidador de patrimônio gratuito e privado, em reais. Sem cadastro: seus dados ficam em um arquivo cifrado só seu.">
+<meta property="og:url" content="__SITE__/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Minha Carteira","url":"__SITE__/","inLanguage":"pt-BR","applicationCategory":"FinanceApplication","operatingSystem":"Navegador","softwareVersion":"__VERSAO__","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231d5c3c'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M16 10v12' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Minha carteira</h1>
+      <div class="linha-total">
+        <p id="total" class="total">—</p>
+        <button id="olho" class="olho" type="button" aria-pressed="false" aria-label="Ocultar valores" title="Ocultar valores">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg>
+        </button>
+      </div>
+      <p id="subtotal" class="suave"></p>
+      <p id="arquivo-estado" class="suave"></p>
+    </div>
+    <div class="topo-botoes">
+      <button id="abrir-money" class="simples" type="button">Abrir</button>
+      <button id="salvar-money" class="simples" type="button">Salvar</button>
+      <button id="atualizar" class="simples" type="button">Atualizar</button>
+      <input id="arquivo-money" type="file" accept=".money" hidden>
+    </div>
+  </header>
+
+  <section id="apresentacao" class="apresentacao">
+    <h2>Todo o seu patrimônio em um só total, em reais</h2>
+    <p>Junte Bitcoin, investimentos da B3, ações da Revolut, imóveis e veículos, e acompanhe a evolução mês a mês. Não há cadastro: os dados ficam só nesta aba e no arquivo <b>.money</b>, cifrado com a sua senha, que você salva no seu computador. Para buscar preços e o saldo do Bitcoin, o site consulta só os códigos dos ativos e a chave pública, sem guardar nada.</p>
+    <p class="suave">Já tem um arquivo? Clique em Abrir. Está começando? Use os cartões abaixo e, no fim, clique em Salvar.</p>
+  </section>
+
+  <section class="fontes" aria-label="Fontes de dados">
+    <article><h2><span class="moeda" aria-hidden="true">₿</span>Bitcoin</h2><button class="dica-botao" type="button" data-ajuda="bitcoin" aria-label="Como importar: Bitcoin" title="Como importar">?</button><div id="info-bitcoin" class="suave"></div><div class="rodape"><button id="abrir-xpub" type="button">Informar xpub</button><button id="gerir-bitcoin" class="link" type="button" hidden>Gerenciar</button></div></article>
+    <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"/></svg></span>B3</h2><button class="dica-botao" type="button" data-ajuda="b3" aria-label="Como importar: B3" title="Como importar">?</button><div id="info-b3" class="suave"></div><div class="rodape"><button id="abrir-b3" type="button">Enviar Excel</button><button id="gerir-b3" class="link" type="button" hidden>Gerenciar</button></div><input id="arquivo-b3" type="file" accept=".xlsx" hidden></article>
+    <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4c2.6 2.2 3.8 4.9 3.8 8s-1.2 5.8-3.8 8c-2.6-2.2-3.8-4.9-3.8-8s1.2-5.8 3.8-8"/></svg></span>Revolut</h2><button class="dica-botao" type="button" data-ajuda="revolut" aria-label="Como importar: Revolut" title="Como importar">?</button><div id="info-revolut" class="suave"></div><div class="rodape"><button id="abrir-revolut" type="button">Enviar extrato</button><button id="gerir-revolut" class="link" type="button" hidden>Gerenciar</button></div><input id="arquivo" type="file" accept=".pdf,.xlsx,.csv" hidden></article>
+    <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/></svg></span>Imóveis e veículos</h2><button class="dica-botao" type="button" data-ajuda="bens" aria-label="Como importar: Imóveis e veículos" title="Como importar">?</button><div id="info-bens" class="suave"></div><div class="rodape"><button id="abrir-bem" type="button">Adicionar bem</button><button id="gerir-bens" class="link" type="button" hidden>Gerenciar</button></div></article>
+  </section>
+
+  <p id="mensagem" class="mensagem" role="status" hidden></p>
+  <ul id="avisos" class="avisos" hidden></ul>
+
+  <nav role="tablist" aria-label="Telas">
+    <button role="tab" id="t-posicao" aria-controls="posicao" aria-selected="true" type="button">Posição</button>
+    <button role="tab" id="t-evolucao" aria-controls="evolucao" aria-selected="false" type="button">Evolução</button>
+  </nav>
+
+  <section id="posicao" role="tabpanel" aria-labelledby="t-posicao">
+    <div id="pizza" class="pizza"></div>
+    <div id="tabela-posicao" class="rolagem"></div>
+  </section>
+  <section id="evolucao" role="tabpanel" aria-labelledby="t-evolucao" hidden>
+    <div class="filtros topo">
+      <button id="gravar" type="button">Gravar hoje</button>
+      <p id="evo-estado" class="suave" role="status"></p>
+      <label id="evo-filtro">Mostrar <select id="evo-classe"></select></label>
+    </div>
+    <p id="evo-total" class="medio"></p>
+    <p id="evo-resumo" class="suave"></p>
+    <div id="evo-grafico" class="grafico"></div>
+    <div id="tabela-evolucao" class="rolagem"></div>
+  </section>
+  <footer>
+    <span>Minha Carteira · versão __VERSAO__</span>
+    <a href="https://github.com/almeidaah" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
+</main>
+
+<dialog id="dlg-xpub" aria-labelledby="dlg-titulo">
+  <form id="form-xpub">
+    <h2 id="dlg-titulo">Informar chave pública</h2>
+    <p>No Trezor Suite, abra a conta de Bitcoin, vá em Detalhes e toque em "Mostrar chave pública".</p>
+    <label>Chave pública <textarea id="chave" rows="3" required spellcheck="false" autocomplete="off" placeholder="xpub…, ypub… ou zpub…"></textarea></label>
+    <label>Nome da conta <input id="rotulo" maxlength="40" placeholder="Trezor" autocomplete="off"></label>
+    <p class="suave">A chave fica no seu arquivo .money, quando você salvar. Para consultar o saldo, ela passa por este site e vai ao servidor da Trezor, sem ser guardada. Ela não permite gastar. Nunca digite aqui sua frase de recuperação.</p>
+    <p id="erro-xpub" class="erro" role="alert" hidden></p>
+    <div class="acoes"><button id="fechar-xpub" class="simples" type="button">Cancelar</button><button id="salvar-xpub" type="submit">Salvar chave</button></div>
+  </form>
+</dialog>
+<dialog id="dlg-bem" aria-labelledby="dlg-bem-titulo">
+  <form id="form-bem">
+    <h2 id="dlg-bem-titulo">Adicionar bem</h2>
+    <label>Tipo <select id="bem-tipo"><option value="imovel">Imóvel (em real)</option><option value="veiculo">Veículo (em euro)</option></select></label>
+    <label><span id="bem-rotulo-nome">Nome do imóvel</span> <input id="bem-nome" maxlength="60" required autocomplete="off" placeholder="Ex.: Apartamento"></label>
+    <label><span id="bem-rotulo">Valor aproximado de mercado em R$</span> <input id="bem-valor" inputmode="decimal" required autocomplete="off" placeholder="Ex.: 450.000"></label>
+    <p id="bem-previa" class="suave" aria-live="polite">O valor não se atualiza sozinho. Edite quando mudar.</p>
+    <p id="erro-bem" class="erro" role="alert" hidden></p>
+    <div class="acoes"><button id="fechar-bem" class="simples" type="button">Cancelar</button><button id="salvar-bem" type="submit">Salvar bem</button></div>
+  </form>
+</dialog>
+<dialog id="dlg-money" aria-labelledby="dlg-money-titulo">
+  <form id="form-money">
+    <h2 id="dlg-money-titulo">Salvar arquivo .money</h2>
+    <p id="money-texto"></p>
+    <label>Senha <input id="money-senha" type="password" required></label>
+    <label id="money-repete">Repita a senha <input id="money-senha2" type="password" autocomplete="new-password"></label>
+    <p id="erro-money" class="erro" role="alert" hidden></p>
+    <div class="acoes"><button id="fechar-money" class="simples" type="button">Cancelar</button><button id="ok-money" type="submit">Salvar arquivo</button></div>
+  </form>
+</dialog>
+<dialog id="dlg-gerir" aria-labelledby="gerir-titulo">
+  <h2 id="gerir-titulo"></h2>
+  <ul id="gerir-lista" class="gerir"></ul>
+  <div class="acoes"><button id="fechar-gerir" class="simples" type="button">Fechar</button></div>
+</dialog>
+<dialog id="ajuda-bitcoin" class="ajuda" aria-labelledby="ajuda-bitcoin-t">
+  <h2 id="ajuda-bitcoin-t">Como importar o Bitcoin</h2>
+  <ol>
+    <li>Conecte a Trezor e abra o <b>Trezor Suite</b>.</li>
+    <li>Na lista à esquerda, escolha a sua conta de <b>Bitcoin</b>.</li>
+    <li>Abra <b>Detalhes</b> (Details) e clique em <b>Mostrar chave pública</b> (Show public key).</li>
+    <li>Copie o texto que começa com xpub, ypub ou zpub.</li>
+    <li>Aqui, clique em <b>Informar xpub</b> e cole. Repita para cada conta: o portal soma todas.</li>
+  </ol>
+  <p class="suave">A chave pública não permite gastar, mas mostra saldo e histórico. Para ler o saldo, ela passa por este site e vai ao servidor da Trezor, sem ser guardada. <b>Nunca digite as palavras de recuperação aqui nem em site nenhum.</b></p>
+  <div class="acoes"><button class="simples fechar-ajuda" type="button">Entendi</button></div>
+</dialog>
+<dialog id="ajuda-b3" class="ajuda" aria-labelledby="ajuda-b3-t">
+  <h2 id="ajuda-b3-t">Como importar a B3</h2>
+  <ol>
+    <li>Entre na <a href="https://www.investidor.b3.com.br/" target="_blank" rel="noopener noreferrer">Área do Investidor da B3</a> com o seu CPF.</li>
+    <li>No menu, abra <b>Extratos</b> e escolha <b>Posição</b>.</li>
+    <li>Use a data mais recente, sem filtrar corretora nem tipo de produto.</li>
+    <li>Baixe em <b>Excel</b>, não em PDF.</li>
+    <li>Aqui, clique em <b>Enviar Excel</b> e escolha o arquivo.</li>
+  </ol>
+  <p class="suave">Vêm ações, ETFs, fundos, renda fixa e Tesouro Direto. Ações, ETFs e fundos usam o preço de hoje. Renda fixa e Tesouro ficam com o valor do arquivo, antes do imposto, até você enviar outro. O nome dos menus pode mudar um pouco. O arquivo é lido aqui no navegador e não é enviado a lugar nenhum.</p>
+  <div class="acoes"><button class="simples fechar-ajuda" type="button">Entendi</button></div>
+</dialog>
+<dialog id="ajuda-revolut" class="ajuda" aria-labelledby="ajuda-revolut-t">
+  <h2 id="ajuda-revolut-t">Como importar a Revolut</h2>
+  <ol>
+    <li>No app da Revolut, toque em <b>Investir</b> (Invest), na barra de baixo.</li>
+    <li>Toque em <b>Mais</b> (More) e depois em <b>Documentos</b> (Documents).</li>
+    <li>Escolha <b>Ações</b> (Stocks) e depois <b>Extrato da conta</b> (Account statement). Não use o de lucros e perdas.</li>
+    <li>Escolha um período que termine hoje e baixe em <b>PDF</b>, em inglês.</li>
+    <li>Mande o arquivo para este computador e, aqui, clique em <b>Enviar extrato</b>.</li>
+  </ol>
+  <p class="suave">O portal usa só as ações que você tem hoje, com o preço atual, em euro. O dinheiro parado na conta não entra. Os nomes dos menus podem mudar um pouco conforme o país. O arquivo é lido aqui no navegador e não é enviado a lugar nenhum.</p>
+  <div class="acoes"><button class="simples fechar-ajuda" type="button">Entendi</button></div>
+</dialog>
+<dialog id="ajuda-bens" class="ajuda" aria-labelledby="ajuda-bens-t">
+  <h2 id="ajuda-bens-t">Como incluir imóveis e veículos</h2>
+  <ol>
+    <li>Clique em <b>Adicionar bem</b> e escolha imóvel ou veículo.</li>
+    <li>Para imóvel, informe o nome e o valor aproximado de mercado, em <b>reais</b>.</li>
+    <li>Para veículo, informe o modelo e o valor, em <b>euros</b>. No total, ele é convertido para reais.</li>
+  </ol>
+  <p class="suave">Esses valores não mudam sozinhos. Para atualizar, use <b>Gerenciar</b> no cartão.</p>
+  <div class="acoes"><button class="simples fechar-ajuda" type="button">Entendi</button></div>
+</dialog>
+<div id="dica" class="dica" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

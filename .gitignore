@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vercel/
+.env*
+
+# Dados pessoais nunca vão para o repositório.
+*.money
+*.xlsx
+*.xls
+*.csv
+*.pdf

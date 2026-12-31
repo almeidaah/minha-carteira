@@ -1,0 +1,435 @@
+import { criarPortal } from '../lib/portal.mjs';
+
+const $ = (id) => document.getElementById(id);
+// Uma cor fixa por classe. Na pizza, Tesouro entra em renda fixa, para não passar de oito cores; "Outros" é cinza.
+const ORDEM = ['Ações Revolut', 'Bitcoin', 'Ações B3', 'FIIs e fundos', 'ETFs B3', 'Renda fixa', 'Imóveis', 'Veículos', 'Outros'];
+const grupo = (classe) => (classe === 'Tesouro Direto' ? 'Renda fixa' : ORDEM.includes(classe) ? classe : 'Outros');
+// Todo valor da carteira sai entre duas marcas invisíveis. Ao ir para a tela, vira um <span class="valor">, que o olho desfoca.
+const MARCA = '\u2063';
+const valor = (texto) => `${MARCA}${texto}${MARCA}`;
+const partes = (texto) => String(texto).split(MARCA).map((t, i) => (i % 2 ? el('span', { class: 'valor' }, t) : t)).filter((t) => t !== '');
+const falado = (texto) => texto.split(MARCA).map((t, i) => (i % 2 && oculto ? 'valor oculto' : t)).join('');
+const escrever = (id, texto) => $(id).replaceChildren(...partes(texto));
+let carteira = null, fotos = null, oculto = localStorage.getItem('ocultar') === '1';
+
+function el(nome, attrs = {}, ...filhos) {
+  const svg = ['svg', 'path', 'line', 'text', 'circle'].includes(nome);
+  const e = svg ? document.createElementNS('http://www.w3.org/2000/svg', nome) : document.createElement(nome);
+  for (const [k, v] of Object.entries(attrs)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  e.append(...filhos.filter((f) => f !== null && f !== undefined).flatMap((f) => (typeof f === 'string' && f.includes(MARCA) ? partes(f) : [f])));
+  return e;
+}
+// Casinha para imóveis e carrinho para veículos.
+const DESENHOS = {
+  'Imóveis': 'M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5',
+  'Veículos': 'M3 16v-3.5l2.5-1L7.5 7h8l3 4.5 2.5 1V16h-2M9 16h6M5 16H3M5.5 11.5h13M5 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+};
+const icone = (classe) => (DESENHOS[classe] ? el('svg', { class: 'icone', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, el('path', { d: DESENHOS[classe] })) : null);
+// Câmbio e porcentagens continuam visíveis; o resto fica desfocado quando os valores estão ocultos.
+const cotacao = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const dinheiro = (v, moeda = 'BRL') => (v === null || v === undefined ? '—' : valor(v.toLocaleString('pt-BR', { style: 'currency', currency: moeda })));
+const qtd = (v) => (v === null || v === undefined ? '—' : valor(v.toLocaleString('pt-BR', { maximumFractionDigits: 8 })));
+const pct = (v) => v.toLocaleString('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Revolut e veículos aparecem em euro e Bitcoin em dólar; a soma e o tamanho das fatias continuam em reais.
+const moedaDa = (fonte) => ({ Revolut: ['EUR', carteira.euro], Bitcoin: ['USD', carteira.dolar], 'Veículos': ['EUR', carteira.euro] })[fonte] ?? ['BRL', 1];
+const convertido = (v, fonte) => v !== null && moedaDa(fonte)[0] !== 'BRL' && moedaDa(fonte)[1] > 0;
+const exibir = (v, fonte) => (convertido(v, fonte) ? dinheiro(v / moedaDa(fonte)[1], moedaDa(fonte)[0]) : dinheiro(v));
+const dia = (s) => { const [a, m, d] = s.slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
+const hora = (s) => new Date(s).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+const portal = criarPortal();
+const api = async (caminho, { method = 'GET', body } = {}) => portal(method, caminho, body instanceof Blob ? new Uint8Array(await body.arrayBuffer()) : body);
+function avisar(texto) { escrever('mensagem', texto); $('mensagem').hidden = !texto; }
+
+function comDica(e, texto) {
+  const d = $('dica');
+  const mostrar = (x, y) => {
+    d.replaceChildren(...partes(texto)); d.hidden = false;
+    d.style.left = `${Math.max(8, Math.min(x + 12, innerWidth - d.offsetWidth - 8))}px`; d.style.top = `${Math.max(8, y - 40)}px`;
+  };
+  e.setAttribute('tabindex', '0'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', falado(texto));
+  e.addEventListener('pointermove', (ev) => mostrar(ev.clientX, ev.clientY));
+  e.addEventListener('focus', () => { const r = e.getBoundingClientRect(); mostrar(r.left + r.width / 2, r.top); });
+  for (const t of ['pointerleave', 'blur']) e.addEventListener(t, () => { d.hidden = true; });
+  return e;
+}
+
+// Coluna com "ordem" vira botão: o primeiro clique usa o sentido natural, o segundo inverte.
+let ordem = { coluna: 'parte', inverso: false };
+try { ordem = { ...ordem, ...JSON.parse(localStorage.getItem('ordem')) }; } catch { /* preferência inválida: usa o padrão */ }
+function cabecalho(c) {
+  if (!c.ordem) return el('th', { scope: 'col', class: c.n ? 'n' : '' }, c.titulo);
+  const ativa = ordem.coluna === c.ordem, desce = Boolean(c.n) !== (ativa && ordem.inverso);
+  return el('th', { scope: 'col', class: c.n ? 'n' : '', 'aria-sort': ativa ? (desce ? 'descending' : 'ascending') : 'none' },
+    el('button', { class: 'ordenar', type: 'button', id: `ordem-${c.ordem}`, onclick: () => {
+      ordem = { coluna: c.ordem, inverso: ativa && !ordem.inverso };
+      localStorage.setItem('ordem', JSON.stringify(ordem));
+      desenharPosicoes(carteira);
+      $(`ordem-${c.ordem}`).focus();
+    } }, c.titulo, el('span', { class: 'seta', 'aria-hidden': 'true' }, ativa ? (desce ? '↓' : '↑') : '↕')));
+}
+const porValor = (a, b) => (b.valorBRL ?? -1) - (a.valorBRL ?? -1), porAtivo = (a, b) => a.ativo.localeCompare(b.ativo, 'pt-BR');
+const ORDENS = { ativo: porAtivo, classe: (a, b) => a.classe.localeCompare(b.classe, 'pt-BR'), valor: porValor, parte: porValor };
+function ordenar(posicoes) {
+  const f = ORDENS[ordem.coluna] ?? porValor;
+  // Empates (por exemplo, a mesma classe) ficam sempre do maior para o menor valor.
+  return [...posicoes].sort((a, b) => (ordem.inverso ? -f(a, b) : f(a, b)) || porValor(a, b));
+}
+
+function tabela(colunas, linhas) {
+  return el('table', {},
+    el('thead', {}, el('tr', {}, ...colunas.map(cabecalho))),
+    el('tbody', {}, ...linhas.map((l) => el('tr', {}, ...colunas.map((c) => el('td', { class: c.n ? 'n' : '' }, ...[c.valor(l)].flat()))))));
+}
+
+function desenharPizza(posicoes) {
+  const somas = new Map();
+  for (const p of posicoes) if (p.valorBRL > 0) somas.set(grupo(p.classe), (somas.get(grupo(p.classe)) ?? 0) + p.valorBRL);
+  const fatias = ORDEM.filter((c) => somas.has(c)).map((c) => ({ classe: c, fonte: c === 'Ações Revolut' ? 'Revolut' : c, cor: ORDEM.indexOf(c) + 1, valor: somas.get(c) }));
+  const total = fatias.reduce((t, f) => t + f.valor, 0);
+  $('pizza').hidden = !total;
+  if (!total) return;
+  const svg = el('svg', { viewBox: '-110 -110 220 220', role: 'group', 'aria-label': 'Divisão da carteira por classe' });
+  const ponto = (a, r) => `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`;
+  if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), `${fatias[0].classe}: ${exibir(total, fatias[0].fonte)} (100%)`));
+  let a = 0;
+  for (const f of fatias.length > 1 ? fatias : []) {
+    const passo = Math.min((f.valor / total) * 2 * Math.PI, 2 * Math.PI - 1e-4), b = a + passo, g = passo > Math.PI ? 1 : 0;
+    svg.append(comDica(el('path', { class: `fatia f${f.cor}`, d: `M0 0L${ponto(a, 104)}A104 104 0 ${g} 1 ${ponto(b, 104)}Z` }), `${f.classe}: ${exibir(f.valor, f.fonte)} (${pct(f.valor / total)})`));
+    a = b;
+  }
+  const legenda = tabela([
+    { titulo: 'Classe', valor: (f) => [el('span', { class: `k f${f.cor}` }), f.classe] },
+    { titulo: 'Valor', n: 1, valor: (f) => exibir(f.valor, f.fonte) },
+    { titulo: 'Parte', n: 1, valor: (f) => pct(f.valor / total) },
+  ], [...fatias].sort((x, y) => y.valor - x.valor));
+  $('pizza').replaceChildren(svg, legenda);
+}
+
+// Preço na moeda da fonte; embaixo, o preço original e o do extrato, quando houver.
+function precoHoje(p) {
+  if (p.preco === null) return '—';
+  const troca = p.precoEUR && p.moeda !== 'EUR';
+  const notas = [troca ? dinheiro(p.preco, p.moeda) : null, p.precoExtrato ? `no extrato: ${dinheiro(p.precoExtrato, p.moeda)}` : null].filter(Boolean).join(' · ');
+  return [troca ? dinheiro(p.precoEUR, 'EUR') : dinheiro(p.preco, p.moeda), notas ? el('small', {}, notas) : null].filter(Boolean);
+}
+
+const vazio = (t) => el('p', { class: 'vazio' }, t);
+
+function desenharPosicoes(c) {
+  desenharPizza(c.posicoes);
+  $('tabela-posicao').replaceChildren(c.posicoes.length ? tabela([
+    { titulo: 'Ativo', ordem: 'ativo', valor: (p) => [icone(p.classe), p.ativo, p.nome ? el('small', { title: p.nome }, p.nome) : null].filter(Boolean) },
+    { titulo: 'Classe', ordem: 'classe', valor: (p) => p.classe },
+    { titulo: 'Preço hoje', n: 1, valor: precoHoje },
+    { titulo: 'Valor hoje', n: 1, ordem: 'valor', valor: (p) => (convertido(p.valorBRL, p.fonte) ? [exibir(p.valorBRL, p.fonte), el('small', {}, dinheiro(p.valorBRL))] : dinheiro(p.valorBRL)) },
+    { titulo: '% da carteira', n: 1, ordem: 'parte', valor: (p) => (p.valorBRL === null || !c.total ? '—' : pct(p.valorBRL / c.total)) },
+  ], ordenar(c.posicoes)) : vazio('Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.'));
+}
+
+// Escolhe marcas redondas que cercam os valores, sem obrigar o eixo a começar em zero.
+function escala(valores) {
+  // Valor que nunca mudou (um imóvel, por exemplo): abre uma folga para a linha ficar no meio.
+  const igual = Math.max(...valores) === Math.min(...valores) ? 0.05 : 0;
+  const menor = Math.min(...valores) * (1 - igual), maior = Math.max(...valores) * (1 + igual) || 1, faixa = maior - menor, p10 = 10 ** Math.floor(Math.log10(faixa / 3));
+  const passo = [1, 2, 5, 10].map((m) => m * p10).find((p) => faixa / p <= 4) ?? 10 * p10;
+  return { de: Math.floor(menor / passo) * passo, ate: Math.ceil(maior / passo) * passo, passo };
+}
+
+function linha(pontos, cor, nome) {
+  const L = 960, A = 280, esq = 72, dir = 32, base = A - 28, topo = 16;
+  const { de, ate, passo } = escala(pontos.map((p) => p.valor));
+  const t = (p) => Date.parse(p.data), t0 = t(pontos[0]), t1 = t(pontos.at(-1));
+  const x = (p) => esq + 16 + ((t(p) - t0) / (t1 - t0)) * (L - esq - 16 - dir), y = (v) => base - ((v - de) / (ate - de)) * (base - topo);
+  const svg = el('svg', { class: `s${cor}`, viewBox: `0 0 ${L} ${A}`, role: 'group', 'aria-label': `Evolução: ${nome}` });
+  for (let i = 0; i <= Math.round((ate - de) / passo); i++) {
+    const v = de + i * passo;
+    svg.append(el('line', { class: i ? 'grade' : 'eixo', x1: esq, x2: L, y1: y(v), y2: y(v) }), el('text', { class: 'valor', x: esq - 8, y: y(v) + 4, 'text-anchor': 'end' }, v.toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 3 })));
+  }
+  svg.append(el('path', { class: 'linha', d: `M${pontos.map((p) => `${x(p).toFixed(1)} ${y(p.valor).toFixed(1)}`).join('L')}` }));
+  // Datas da mais recente para a mais antiga, pulando as que ficariam encostadas.
+  let livre = Infinity;
+  for (const p of [...pontos].reverse()) if (x(p) <= livre) { svg.append(el('text', { x: x(p), y: A - 6, 'text-anchor': 'middle' }, dia(p.data))); livre = x(p) - 84; }
+  for (const p of pontos) svg.append(el('circle', { class: 'ponto', cx: x(p), cy: y(p.valor), r: 5 }));
+  for (const p of pontos) svg.append(comDica(el('circle', { class: 'alvo', cx: x(p), cy: y(p.valor), r: 14 }), `${dia(p.data)}: ${dinheiro(p.valor)}${p.antes ? ` (${sinal(p.valor - p.antes)}${pct(p.valor / p.antes - 1)})` : ''}`));
+  return svg;
+}
+const sinal = (v) => (v > 0 ? '+' : '');
+
+function desenharEvolucao() {
+  if (!fotos) return;
+  const agora = new Date(), mes = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`, hoje = `${mes}-${String(agora.getDate()).padStart(2, '0')}`;
+  const ultima = fotos.at(-1);
+  $('gravar').textContent = ultima?.data === hoje ? 'Gravar hoje de novo' : 'Gravar hoje';
+  $('evo-estado').textContent = !ultima ? '' : ultima.data.startsWith(mes) ? `Última gravação: ${dia(ultima.data)}.` : `Última gravação: ${dia(ultima.data)}. Este mês ainda não foi gravado.`;
+  $('evo-filtro').hidden = !ultima;
+  if (!ultima) {
+    for (const id of ['evo-total', 'evo-resumo', 'evo-grafico']) $(id).replaceChildren();
+    $('tabela-evolucao').replaceChildren(vazio('Nenhuma gravação ainda. Clique em "Gravar hoje" uma vez por mês para acompanhar o patrimônio.'));
+    return;
+  }
+  const porGrupo = fotos.map((f) => { const g = {}; for (const [c, v] of Object.entries(f.classes)) g[grupo(c)] = (g[grupo(c)] ?? 0) + v; return g; });
+  const classes = ORDEM.filter((c) => porGrupo.some((g) => c in g)), escolhida = $('evo-classe').value;
+  $('evo-classe').replaceChildren(el('option', { value: '' }, 'Patrimônio total'), ...classes.map((c) => el('option', { value: c }, c)));
+  $('evo-classe').value = classes.includes(escolhida) ? escolhida : '';
+  const classe = $('evo-classe').value;
+  const pontos = fotos.map((f, i) => ({ ...f, valor: classe ? porGrupo[i][classe] : f.total, novas: i && !classe ? Object.keys(porGrupo[i]).filter((c) => !(c in porGrupo[i - 1])) : [], sairam: i && !classe ? Object.keys(porGrupo[i - 1]).filter((c) => !(c in porGrupo[i])) : [] })).filter((p) => p.valor !== undefined);
+  pontos.forEach((p, i) => { p.antes = pontos[i - 1]?.valor; });
+  const primeiro = pontos[0], fim = pontos.at(-1), dif = fim.valor - primeiro.valor;
+  escrever('evo-total', dinheiro(fim.valor));
+  escrever('evo-resumo', pontos.length > 1 ? `${sinal(dif)}${dinheiro(dif)} (${sinal(dif)}${pct(dif / primeiro.valor)}) desde ${dia(primeiro.data)}. A diferença inclui aportes, retiradas e câmbio, não só ganhos.` : 'O gráfico aparece a partir da segunda gravação, em outro dia.');
+  $('evo-grafico').replaceChildren(...(pontos.length > 1 ? [linha(pontos, classe ? ORDEM.indexOf(classe) + 1 : 0, classe || 'Patrimônio total')] : []));
+  $('tabela-evolucao').replaceChildren(tabela([
+    { titulo: 'Data', valor: (p) => [dia(p.data), p.novas.length ? el('small', {}, `entrou no total: ${p.novas.join(', ')}`) : null, p.sairam.length ? el('small', {}, `saiu do total: ${p.sairam.join(', ')}`) : null, p.avisos?.length ? el('small', { title: p.avisos.join(' ') }, 'gravado com aviso') : null].filter(Boolean) },
+    { titulo: 'Valor', n: 1, valor: (p) => dinheiro(p.valor) },
+    { titulo: 'Diferença', n: 1, valor: (p) => { const d = p.valor - p.antes; return p.antes ? el('span', { class: d < 0 ? 'ruim' : d > 0 ? 'bom' : '' }, `${sinal(d)}${dinheiro(d)} (${sinal(d)}${pct(d / p.antes)})`) : '—'; } },
+    { titulo: 'Dólar', n: 1, valor: (p) => (p.dolar ? cotacao(p.dolar) : '—') }, { titulo: 'Euro', n: 1, valor: (p) => (p.euro ? cotacao(p.euro) : '—') },
+    { titulo: '', n: 1, valor: (p) => el('button', { class: 'link', type: 'button', 'aria-label': `Apagar gravação de ${dia(p.data)}`, onclick: () => apagarFoto(p) }, 'Apagar') },
+  ], [...pontos].reverse()));
+}
+async function carregarEvolucao() {
+  try { fotos = (await api('evolucao')).fotos; desenharEvolucao(); } catch (e) { avisar(e.message); }
+}
+async function apagarFoto(p) {
+  if (!confirm(`Apagar a gravação de ${dia(p.data)}? Não dá para desfazer.`)) return;
+  try { await api(`evolucao?data=${p.data}`, { method: 'DELETE' }); await carregarEvolucao(); } catch (e) { avisar(e.message); }
+}
+
+function desenhar() {
+  const c = carteira, f = c.fontes;
+  $('apresentacao').hidden = !c.arquivo.vazia;
+  escrever('total', dinheiro(c.total));
+  $('subtotal').textContent = `${c.dolar ? `Dólar a ${cotacao(c.dolar)} · ` : ''}${c.euro ? `Euro a ${cotacao(c.euro)} · ` : ''}${c.usdEur ? `US$ 1 = € ${c.usdEur.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} · ` : ''}Atualizado às ${new Date(c.geradoEm).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}`;
+  desenharArquivo();
+  const btc = c.posicoes.filter((p) => p.fonte === 'Bitcoin'), saldoBtc = btc.reduce((t, p) => t + (p.valorBRL ?? 0), 0);
+  const botao = (id, texto, cheio) => { $(id).textContent = texto; $(id).classList.toggle('simples', cheio); };
+  $('info-bitcoin').replaceChildren(...(f.bitcoin.length ? [
+    el('strong', { class: 'saldo' }, exibir(saldoBtc, 'Bitcoin')),
+    el('div', {}, `${qtd(btc.reduce((t, p) => t + p.quantidade, 0))} BTC`),
+    el('div', { title: 'Média das contas juntas, pelo preço do Bitcoin na hora em que cada valor chegou à carteira.' }, 'Preço médio: ', el('b', { class: 'medio-btc' }, c.medioBtc ? dinheiro(c.medioBtc, 'USD') : 'indisponível agora')),
+    el('div', { class: 'nomes' }, ...f.bitcoin.map((b) => el('span', {}, b.rotulo)))] : ['Nenhuma chave informada.']));
+  botao('abrir-xpub', f.bitcoin.length ? 'Outra chave' : 'Informar xpub', f.bitcoin.length > 0);
+  const b3 = c.posicoes.filter((p) => p.fonte === 'B3');
+  $('info-b3').replaceChildren(...(f.b3 ? [
+    f.b3.posicoes ? el('strong', { class: 'saldo' }, dinheiro(b3.reduce((t, p) => t + (p.valorBRL ?? 0), 0))) : null,
+    el('div', {}, f.b3.posicoes ? `Posição enviada em ${dia(f.b3.posicaoEm ?? f.b3.atualizadoEm)}` : 'Falta enviar o Excel de Posição.'),
+    f.b3.posicoes ? el('div', {}, `${f.b3.posicoes} papéis`) : null].filter(Boolean) : ['Envie o Excel de Posição, baixado no site da B3.']));
+  botao('abrir-b3', f.b3 ? 'Novo Excel' : 'Enviar Excel', Boolean(f.b3));
+  const acoes = c.posicoes.filter((p) => p.fonte === 'Revolut');
+  $('info-revolut').replaceChildren(...(f.revolut ? [
+    el('strong', { class: 'saldo' }, dinheiro(acoes.reduce((t, p) => t + (p.valorEUR ?? 0), 0), 'EUR')),
+    el('div', {}, `${acoes.length} ${acoes.length === 1 ? 'ação' : 'ações'}`),
+    el('div', {}, f.revolut.dataExtrato ? `Extrato de ${dia(f.revolut.dataExtrato)}` : `Última operação em ${dia(f.revolut.ultimaOperacao)}`)] : ['Envie o "Account Statement" de ações em PDF.']));
+  botao('abrir-revolut', f.revolut ? 'Novo extrato' : 'Enviar extrato', Boolean(f.revolut));
+  const bens = c.posicoes.filter((p) => ['Imóveis', 'Veículos'].includes(p.fonte));
+  $('info-bens').replaceChildren(...(c.bens.length ? [
+    el('strong', { class: 'saldo' }, dinheiro(bens.reduce((t, p) => t + (p.valorBRL ?? 0), 0))),
+    el('div', { class: 'nomes' }, ...c.bens.map((b) => el('span', {}, icone(CLASSE_BEM[b.tipo]), b.nome)))] : ['Imóveis em real e veículos em euro, com o valor que você informar.']));
+  botao('abrir-bem', c.bens.length ? 'Novo bem' : 'Adicionar bem', c.bens.length > 0);
+  desenharGerir();
+  $('avisos').hidden = !c.avisos.length;
+  $('avisos').replaceChildren(...c.avisos.map((a) => el('li', {}, a)));
+  desenharPosicoes(c); desenharEvolucao();
+}
+
+async function carregar() {
+  $('atualizar').disabled = true;
+  try { carteira = await api('carteira'); desenhar(); } catch (e) { avisar(e.message); } finally { $('atualizar').disabled = false; }
+}
+// "Gerenciar": lista de cada fonte, com editar e remover fora do cartão.
+let gerindo = null;
+const GERIR = {
+  bitcoin: (c) => ({ titulo: 'Contas de Bitcoin', itens: c.fontes.bitcoin.map((b) => ({ nome: b.rotulo, detalhe: `${b.saldo === null ? 'sem resposta' : `${qtd(b.saldo)} BTC`} · ${b.mascara}`,
+    acoes: [['Remover', () => excluir(`Remover ${b.rotulo} do portal? Seus bitcoins não são afetados.`, `bitcoin?id=${encodeURIComponent(b.id)}`)]] })) }),
+  revolut: (c) => ({ titulo: 'Extrato da Revolut', itens: c.fontes.revolut ? [{ nome: c.fontes.revolut.dataExtrato ? `Extrato de ${dia(c.fontes.revolut.dataExtrato)}` : 'Operações importadas', detalhe: `Enviado em ${hora(c.fontes.revolut.atualizadoEm)}`,
+    acoes: [['Remover', () => excluir('Apagar do portal tudo o que veio dos extratos da Revolut?', 'revolut')]] }] : [] }),
+  b3: (c) => ({ titulo: 'Dados da B3', itens: c.fontes.b3 ? [{ nome: 'Posição da B3', detalhe: `${c.fontes.b3.posicoes} papéis · enviada em ${hora(c.fontes.b3.atualizadoEm)}`,
+    acoes: [['Remover', () => excluir('Apagar do portal tudo o que veio da B3?', 'b3')]] }] : [] }),
+  bens: (c) => ({ titulo: 'Imóveis e veículos', itens: c.bens.map((b) => ({ nome: b.nome, icone: CLASSE_BEM[b.tipo], detalhe: `${dinheiro(b.valor, MOEDA_BEM[b.tipo])} · informado em ${dia(b.informadoEm)}`,
+    acoes: [['Editar', () => abrirBem(b)], ['Remover', () => excluir(`Remover ${b.nome} do portal?`, `bens?id=${encodeURIComponent(b.id)}`)]] })) }),
+};
+function desenharGerir() {
+  for (const k of Object.keys(GERIR)) $(`gerir-${k}`).hidden = !GERIR[k](carteira).itens.length;
+  if (!gerindo) return;
+  const { titulo, itens } = GERIR[gerindo](carteira), foco = document.activeElement?.getAttribute('aria-label');
+  if (!itens.length) return $('dlg-gerir').close();
+  $('gerir-titulo').textContent = titulo;
+  $('gerir-lista').replaceChildren(...itens.map((i) => el('li', {}, el('div', {}, i.icone ? icone(i.icone) : null, i.nome, el('small', {}, i.detalhe)),
+    el('div', { class: 'acoes' }, ...i.acoes.map(([t, fn]) => el('button', { class: 'link', type: 'button', 'aria-label': `${t} ${i.nome}`, onclick: fn }, t))))));
+  // A página se atualiza sozinha: devolve o foco ao mesmo botão.
+  if (foco) [...$('gerir-lista').querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === foco)?.focus();
+}
+async function excluir(pergunta, caminho) {
+  if (!confirm(pergunta)) return;
+  try { await api(caminho, { method: 'DELETE' }); await carregar(); } catch (e) { $('dlg-gerir').close(); avisar(e.message); }
+}
+const CLASSE_BEM = { imovel: 'Imóveis', veiculo: 'Veículos' };
+const MOEDA_BEM = { imovel: 'BRL', veiculo: 'EUR' };
+let bemEditado = null;
+// Aceita 450000, 450.000, 450.000,50 e 450000.50.
+function lerValor(texto) {
+  const s = texto.replace(/[^\d.,]/g, '');
+  const n = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s;
+  return s && Number.isFinite(Number(n)) ? Number(n) : null;
+}
+function previaBem() {
+  const moeda = MOEDA_BEM[$('bem-tipo').value], v = lerValor($('bem-valor').value);
+  const veiculo = moeda === 'EUR';
+  $('bem-rotulo-nome').textContent = veiculo ? 'Modelo' : 'Nome do imóvel';
+  $('bem-nome').placeholder = veiculo ? 'Ex.: Golf 2021' : 'Ex.: Apartamento';
+  $('bem-rotulo').textContent = veiculo ? 'Valor em €' : 'Valor aproximado de mercado em R$';
+  $('bem-valor').placeholder = veiculo ? 'Ex.: 18.000' : 'Ex.: 450.000';
+  $('bem-previa').textContent = v ? `Será salvo como ${v.toLocaleString('pt-BR', { style: 'currency', currency: moeda })}.` : 'O valor não se atualiza sozinho. Edite quando mudar.';
+}
+function abrirBem(b = null) {
+  bemEditado = b;
+  $('form-bem').reset();
+  $('dlg-bem-titulo').textContent = b ? 'Editar bem' : 'Adicionar bem';
+  if (b) { $('bem-tipo').value = b.tipo; $('bem-nome').value = b.nome; $('bem-valor').value = b.valor.toLocaleString('pt-BR'); }
+  $('erro-bem').hidden = true; previaBem(); $('dlg-bem').showModal();
+}
+// Arquivo .money: o único lugar onde os dados ficam guardados. A senha fica só na memória desta página.
+let senhaMoney = null, enviarMoney = null;
+function desenharArquivo() {
+  const a = carteira.arquivo;
+  $('arquivo-estado').textContent = a.vazia ? 'Abra o seu arquivo .money ou comece a cadastrar.'
+    : a.pendente ? `Há alterações por salvar${a.salvoEm ? ` desde ${hora(a.salvoEm)}` : ''}. Salve o .money antes de fechar ou recarregar a página.` : `Tudo salvo no .money de ${hora(a.salvoEm)}.`;
+  $('arquivo-estado').classList.toggle('pendente', a.pendente);
+  $('salvar-money').disabled = a.vazia;
+}
+function pedirSenha({ titulo, texto, botao, repetir, enviar }) {
+  $('form-money').reset(); $('erro-money').hidden = true;
+  $('dlg-money-titulo').textContent = titulo; $('money-texto').textContent = texto; $('ok-money').textContent = botao;
+  $('money-repete').hidden = !repetir; $('money-senha2').required = repetir;
+  $('money-senha').autocomplete = repetir ? 'new-password' : 'current-password'; $('money-senha').minLength = repetir ? 4 : 0;
+  enviarMoney = async (senha) => {
+    if (repetir && senha !== $('money-senha2').value) throw new Error('As duas senhas estão diferentes.');
+    await enviar(senha);
+  };
+  $('dlg-money').showModal();
+}
+async function gravarMoney(senha) {
+  const r = await api('money/salvar', { method: 'POST', body: JSON.stringify({ senha }) });
+  const url = URL.createObjectURL(new Blob([r.texto], { type: 'application/octet-stream' }));
+  el('a', { href: url, download: 'carteira.money' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  senhaMoney = senha;
+  await carregar();
+  avisar('Arquivo carteira.money enviado para o navegador. Confira se ele foi salvo antes de fechar a página.');
+}
+async function salvarMoney() {
+  avisar('');
+  if (senhaMoney) { try { await gravarMoney(senhaMoney); } catch (e) { avisar(`Não salvei. ${e.message}`); } return; }
+  pedirSenha({ titulo: 'Salvar arquivo .money', botao: 'Salvar arquivo', repetir: true, enviar: gravarMoney,
+    texto: 'Esta será a senha do arquivo, com 4 dígitos ou mais. Guarde-a bem: sem ela não dá para abrir, e não existe recuperação.' });
+}
+function lerMoney(arquivo) {
+  pedirSenha({ titulo: `Abrir ${arquivo.name}`, botao: 'Abrir arquivo', repetir: false,
+    texto: carteira?.arquivo.pendente ? 'Atenção: há alterações no portal que você ainda não salvou. Elas serão perdidas ao abrir este arquivo.' : 'Digite a senha do arquivo.',
+    enviar: async (senha) => {
+      const r = await api('money/abrir', { method: 'POST', body: JSON.stringify({ senha, arquivo: await arquivo.text() }) });
+      senhaMoney = senha;
+      await Promise.all([carregar(), carregarEvolucao()]);
+      avisar(`${arquivo.name} aberto, com o que foi salvo em ${hora(r.salvoEm)}.`);
+    } });
+}
+
+function mostrarOlho() {
+  const texto = oculto ? 'Mostrar valores' : 'Ocultar valores';
+  document.body.classList.toggle('oculto', oculto);
+  $('olho').setAttribute('aria-pressed', oculto); $('olho').setAttribute('aria-label', texto); $('olho').title = texto;
+}
+$('olho').onclick = () => { oculto = !oculto; localStorage.setItem('ocultar', oculto ? '1' : '0'); mostrarOlho(); if (carteira) desenhar(); };
+mostrarOlho();
+$('atualizar').onclick = () => { avisar(''); carregar(); };
+for (const k of Object.keys(GERIR)) $(`gerir-${k}`).onclick = () => { gerindo = k; desenharGerir(); $('dlg-gerir').showModal(); };
+$('dlg-gerir').addEventListener('close', () => { gerindo = null; });
+$('fechar-gerir').onclick = () => $('dlg-gerir').close();
+$('abrir-xpub').onclick = () => { $('erro-xpub').hidden = true; $('dlg-xpub').showModal(); };
+$('fechar-xpub').onclick = () => $('dlg-xpub').close();
+$('dlg-xpub').addEventListener('close', () => $('form-xpub').reset());
+$('form-xpub').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('salvar-xpub').disabled = true; $('erro-xpub').hidden = true;
+  try {
+    await api('bitcoin', { method: 'POST', body: JSON.stringify({ chave: $('chave').value, rotulo: $('rotulo').value }) });
+    $('dlg-xpub').close(); avisar('Chave salva. Consultando o saldo…'); await carregar(); avisar('');
+  } catch (e) { $('erro-xpub').textContent = e.message; $('erro-xpub').hidden = false; } finally { $('salvar-xpub').disabled = false; }
+};
+$('salvar-money').onclick = salvarMoney;
+$('abrir-money').onclick = () => { avisar(''); $('arquivo-money').click(); };
+$('arquivo-money').onchange = () => { const [a] = $('arquivo-money').files; if (a) lerMoney(a); $('arquivo-money').value = ''; };
+$('fechar-money').onclick = () => $('dlg-money').close();
+$('dlg-money').addEventListener('close', () => $('form-money').reset());
+$('form-money').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('ok-money').disabled = true; $('erro-money').hidden = true;
+  try { await enviarMoney($('money-senha').value); $('dlg-money').close(); }
+  catch (e) { $('erro-money').textContent = e.message; $('erro-money').hidden = false; } finally { $('ok-money').disabled = false; }
+};
+$('abrir-bem').onclick = () => abrirBem();
+$('fechar-bem').onclick = () => $('dlg-bem').close();
+$('bem-tipo').onchange = $('bem-valor').oninput = previaBem;
+$('form-bem').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('salvar-bem').disabled = true; $('erro-bem').hidden = true;
+  try {
+    await api('bens', { method: 'POST', body: JSON.stringify({ id: bemEditado?.id, tipo: $('bem-tipo').value, nome: $('bem-nome').value, valor: lerValor($('bem-valor').value) }) });
+    $('dlg-bem').close(); await carregar();
+  } catch (e) { $('erro-bem').textContent = e.message; $('erro-bem').hidden = false; } finally { $('salvar-bem').disabled = false; }
+};
+$('abrir-revolut').onclick = () => $('arquivo').click();
+$('arquivo').onchange = async () => {
+  const [arquivo] = $('arquivo').files;
+  if (!arquivo) return;
+  avisar('Lendo o extrato…');
+  try {
+    const r = await api('revolut', { method: 'POST', body: arquivo });
+    await carregar();
+    avisar(r.posicoes !== undefined ? `Extrato de ${dia(r.data)} lido: ${r.posicoes} posições, com a soma conferida.` : `Extrato lido: ${r.adicionados} linhas novas, ${r.repetidos} já existiam.${r.ignoradas.length ? ` Não consegui ler as linhas ${r.ignoradas.slice(0, 10).join(', ')} do arquivo.` : ''}`);
+  } catch (e) { avisar(e.message); } finally { $('arquivo').value = ''; }
+};
+$('abrir-b3').onclick = () => $('arquivo-b3').click();
+$('arquivo-b3').onchange = async () => {
+  const [arquivo] = $('arquivo-b3').files;
+  if (!arquivo) return;
+  avisar('Lendo o Excel da B3…');
+  try {
+    const r = await api('b3', { method: 'POST', body: arquivo });
+    await carregar();
+    avisar(`Posição lida: ${r.papeis} papéis, com a soma conferida.${r.fora.map((p) => ` ${p.produto} ficou fora, porque está sem quantidade no Excel (${dinheiro(p.valor)}).`).join('')} Salve o .money para guardar.`);
+  } catch (e) { avisar(e.message); } finally { $('arquivo-b3').value = ''; }
+};
+// Rosácea fina, como o traçado de segurança das cédulas. É só decoração.
+function tracado() {
+  const svg = el('svg', { class: 'tracado', viewBox: '-100 -100 200 200', 'aria-hidden': 'true' });
+  for (const [raio, onda, petalas, voltas] of [[78, 18, 12, 10], [44, 12, 8, 8]]) for (let i = 0; i < voltas; i++) {
+    const pontos = Array.from({ length: 361 }, (_, g) => {
+      const t = (g * Math.PI) / 180, r = raio + onda * Math.cos(petalas * t + (i * 2 * Math.PI) / voltas);
+      return `${(r * Math.cos(t)).toFixed(2)} ${(r * Math.sin(t)).toFixed(2)}`;
+    });
+    svg.append(el('path', { d: `M${pontos.join('L')}Z` }));
+  }
+  document.querySelector('header').prepend(svg);
+}
+tracado();
+const abas = [...document.querySelectorAll('[role=tab]')];
+for (const [i, t] of abas.entries()) {
+  t.onclick = () => abas.forEach((x) => { const ativa = x === t; x.setAttribute('aria-selected', ativa); x.tabIndex = ativa ? 0 : -1; $(x.getAttribute('aria-controls')).hidden = !ativa; });
+  t.onkeydown = (ev) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (d) { const n = abas[(i + d + abas.length) % abas.length]; n.click(); n.focus(); } };
+}
+$('evo-classe').onchange = desenharEvolucao;
+$('gravar').onclick = async () => {
+  $('gravar').disabled = true; avisar('Gravando…');
+  try {
+    const r = await api('evolucao', { method: 'POST' });
+    await Promise.all([carregarEvolucao(), carregar()]);
+    avisar(`Patrimônio de ${dia(r.data)} gravado${r.substituiu ? ', no lugar da gravação anterior de hoje' : ''}.`);
+  } catch (e) { avisar(e.message); } finally { $('gravar').disabled = false; }
+};
+for (const b of document.querySelectorAll('[data-ajuda]')) b.onclick = () => $(`ajuda-${b.dataset.ajuda}`).showModal();
+for (const b of document.querySelectorAll('.fechar-ajuda')) b.onclick = () => b.closest('dialog').close();
+// Os dados estão só nesta aba: o navegador pergunta antes de sair se houver algo por salvar.
+addEventListener('beforeunload', (ev) => { if (carteira?.arquivo.pendente) ev.preventDefault(); });
+carregar(); carregarEvolucao();
+setInterval(() => { if (!document.hidden && !$('atualizar').disabled) carregar(); }, 60_000);
