@@ -1,0 +1,67 @@
+# Minha Carteira
+
+Um painel pessoal que junta Bitcoin, B3, Revolut, imóveis e veículos em um só total, em reais.
+
+Não há cadastro nem banco de dados. A página abre sempre em branco e só mostra algo depois que você importa os seus dados ou abre o seu arquivo `.money`.
+
+## O que ele faz
+
+- **Total em reais**, com o câmbio do dia, e a parte de cada classe na carteira.
+- **Posição**: lista de todos os ativos, que você pode ordenar.
+- **Evolução**: você grava o patrimônio quando quiser e vê o gráfico ao longo do tempo.
+- **Ocultar valores**: o botão do olho desfoca todos os números da carteira.
+- **Dicas**: o botão **?** de cada cartão explica como importar.
+
+## De onde vêm os dados
+
+| Fonte | Como importar | Atualização |
+|---|---|---|
+| Bitcoin | chave pública (xpub, ypub ou zpub), uma ou mais contas | saldo e preço automáticos |
+| B3 | Excel de Posição da Área do Investidor | bolsa com preço do dia; renda fixa e Tesouro com o valor do arquivo |
+| Revolut | PDF "Account statement" de ações, em inglês | preço do dia |
+| Imóveis e veículos | valor informado por você (imóvel em real, veículo em euro) | manual |
+
+## Como usar
+
+1. Clique em **Abrir** e escolha o seu `.money`. Na primeira vez, comece pelos cartões.
+2. Importe ou altere o que quiser.
+3. Clique em **Salvar**. O navegador baixa um novo `.money`, e você guarda onde preferir.
+
+Nada é salvo sozinho: se fechar a aba sem salvar, as alterações se perdem. O `.money` é cifrado com a sua senha (scrypt e AES-256-GCM). Sem ela, não há como abrir o arquivo nem recuperá-lo.
+
+## O que sai do navegador
+
+| O quê | Para onde |
+|---|---|
+| Chave pública do Bitcoin | servidor da Trezor, passando por `/api/consulta` |
+| Códigos de ações e fundos, e datas para conferir preços | Yahoo Finance, passando por `/api/consulta` |
+| Pedido do preço do Bitcoin, com o horário de cada recebimento | Coinbase |
+| Pedido do câmbio, se o Yahoo falhar | AwesomeAPI |
+
+O arquivo `.money`, a senha, o Excel da B3, o PDF da Revolut, as quantidades e os valores nunca são enviados. `/api/consulta` só repassa a pergunta: não guarda nem registra nada. O projeto não usa nenhuma chave de API.
+
+## Rodar no computador
+
+Precisa do Node 22 ou mais novo.
+
+```
+npm install
+npm start
+```
+
+Depois, abra http://localhost:4190. Para rodar os testes, use `npm test`.
+
+## Publicar na Vercel
+
+Importe o repositório e clique em Deploy, sem mudar nenhuma opção: o `vercel.json` já traz tudo.
+
+## Organização do código
+
+| Pasta | O que tem |
+|---|---|
+| `publico/` | a página: HTML, estilo e tela |
+| `lib/` | leitura dos arquivos, cálculos, cotações e o formato `.money` |
+| `api/` | a única função que roda no servidor, a `/api/consulta` |
+| `testes/` | testes automáticos, só com dados inventados |
+
+As chaves públicas que aparecem nos testes são exemplos das especificações do Bitcoin (BIP84).
