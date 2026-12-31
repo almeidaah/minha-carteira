@@ -11,6 +11,7 @@ Não há cadastro nem banco de dados. A página abre sempre em branco e só most
 - **Evolução**: você grava o patrimônio quando quiser e vê o gráfico ao longo do tempo.
 - **Ocultar valores**: o botão do olho desfoca todos os números da carteira.
 - **Dicas**: o botão **?** de cada cartão explica como importar.
+- **Português e inglês**: o botão **PT | EN**, no topo, troca o idioma na hora, sem perder o que está aberto. O mesmo `.money` funciona nos dois.
 
 ## De onde vêm os dados
 
