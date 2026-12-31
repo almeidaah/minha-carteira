@@ -31,10 +31,13 @@ const cotacao = (v) => v.toLocaleString(local(), { style: 'currency', currency: 
 const dinheiro = (v, moeda = 'BRL') => (v === null || v === undefined ? '—' : valor(v.toLocaleString(local(), { style: 'currency', currency: moeda })));
 const qtd = (v) => (v === null || v === undefined ? '—' : valor(v.toLocaleString(local(), { maximumFractionDigits: 8 })));
 const pct = (v) => v.toLocaleString(local(), { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
-// Revolut e veículos aparecem em euro e Bitcoin em dólar; a soma e o tamanho das fatias continuam em reais.
+// Nos cartões e na tabela, Revolut e veículos aparecem em euro e Bitcoin em dólar; a soma e a pizza são em reais.
 const moedaDa = (fonte) => ({ Revolut: ['EUR', carteira.euro], Bitcoin: ['USD', carteira.dolar], 'Veículos': ['EUR', carteira.euro] })[fonte] ?? ['BRL', 1];
 const convertido = (v, fonte) => v !== null && moedaDa(fonte)[0] !== 'BRL' && moedaDa(fonte)[1] > 0;
 const exibir = (v, fonte) => (convertido(v, fonte) ? dinheiro(v / moedaDa(fonte)[1], moedaDa(fonte)[0]) : dinheiro(v));
+// Em reais, com o valor na moeda original entre parênteses.
+const original = (v, fonte) => (convertido(v, fonte) ? `(${exibir(v, fonte)})` : null);
+const emReais = (v, fonte) => [dinheiro(v), original(v, fonte)].filter(Boolean).join(' ');
 const dia = (s) => { const [a, m, d] = s.slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
 const hora = (s) => new Date(s).toLocaleString(local(), { dateStyle: 'short', timeStyle: 'short' });
 
@@ -93,16 +96,16 @@ function desenharPizza(posicoes) {
   if (!total) return;
   const svg = el('svg', { viewBox: '-110 -110 220 220', role: 'group', 'aria-label': t('Divisão da carteira por classe') });
   const ponto = (a, r) => `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`;
-  if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), `${t(fatias[0].classe)}: ${exibir(total, fatias[0].fonte)} (100%)`));
+  if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), `${t(fatias[0].classe)}: ${emReais(total, fatias[0].fonte)} · ${pct(1)}`));
   let a = 0;
   for (const f of fatias.length > 1 ? fatias : []) {
     const passo = Math.min((f.valor / total) * 2 * Math.PI, 2 * Math.PI - 1e-4), b = a + passo, g = passo > Math.PI ? 1 : 0;
-    svg.append(comDica(el('path', { class: `fatia f${f.cor}`, d: `M0 0L${ponto(a, 104)}A104 104 0 ${g} 1 ${ponto(b, 104)}Z` }), `${t(f.classe)}: ${exibir(f.valor, f.fonte)} (${pct(f.valor / total)})`));
+    svg.append(comDica(el('path', { class: `fatia f${f.cor}`, d: `M0 0L${ponto(a, 104)}A104 104 0 ${g} 1 ${ponto(b, 104)}Z` }), `${t(f.classe)}: ${emReais(f.valor, f.fonte)} · ${pct(f.valor / total)}`));
     a = b;
   }
   const legenda = tabela([
     { titulo: t('Classe'), valor: (f) => [el('span', { class: `k f${f.cor}` }), t(f.classe)] },
-    { titulo: t('Valor'), n: 1, valor: (f) => exibir(f.valor, f.fonte) },
+    { titulo: t('Valor'), n: 1, valor: (f) => [dinheiro(f.valor), convertido(f.valor, f.fonte) ? el('small', {}, original(f.valor, f.fonte)) : null].filter(Boolean) },
     { titulo: t('Parte'), n: 1, valor: (f) => pct(f.valor / total) },
   ], [...fatias].sort((x, y) => y.valor - x.valor));
   $('pizza').replaceChildren(svg, legenda);
