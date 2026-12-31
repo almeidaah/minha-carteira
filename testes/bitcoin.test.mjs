@@ -45,3 +45,15 @@ test('quando um servidor recusa, usa o outro; se todos recusam, explica sem most
   assert.equal((await consultarConta(ZPUB, async (u) => (++n < 9 ? { ok: false, status: 429 } : vazio(u)), [1, 1])).saldo, 0);
   await assert.rejects(consultarConta(ZPUB, async () => ({ ok: false, status: 429 }), [1]), (e) => /respondeu 429/.test(e.message) && !/bc1|pub/.test(e.message));
 });
+test('se o primeiro servidor trava, o segundo responde sem esperar o fim do prazo', async () => {
+  const t0 = Date.now();
+  const vazio = (url) => ({ ok: true, json: async () => ({ address: url.split('/').at(-1), chain_stats: { tx_count: 0, funded_txo_sum: 0, spent_txo_sum: 0 }, mempool_stats: { tx_count: 0, funded_txo_sum: 0, spent_txo_sum: 0 } }) });
+  let travou = false;
+  const r = await consultarConta(ZPUB, (u, { signal }) => {
+    if (travou || u.includes('blockstream')) return Promise.resolve(vazio(u));
+    travou = true;
+    return new Promise((_, erro) => signal.addEventListener('abort', () => erro(signal.reason)));
+  }, []);
+  assert.equal(r.saldo, 0);
+  assert.ok(Date.now() - t0 < 5000);
+});

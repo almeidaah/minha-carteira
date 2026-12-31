@@ -34,7 +34,7 @@ Nada é salvo sozinho: se fechar a aba sem salvar, as alterações se perdem. O 
 
 | O quê | Para onde |
 |---|---|
-| Endereços das contas de Bitcoin, calculados no navegador | mempool.space e, se ele recusar, blockstream.info |
+| Endereços das contas de Bitcoin, calculados no navegador | mempool.space e, se ele recusar ou demorar, blockstream.info |
 | Códigos de ações e fundos, e datas para conferir preços | Yahoo Finance, passando por `/api/consulta` |
 | Pedido do preço do Bitcoin, com o horário de cada recebimento | Coinbase |
 | Pedido do câmbio, se o Yahoo falhar | AwesomeAPI |
