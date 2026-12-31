@@ -21,10 +21,6 @@
 </head>
 <body>
 <main>
-  <div class="idioma" role="group" aria-label="Idioma · Language">
-    <button type="button" data-idioma="pt" lang="pt-BR" title="Português" aria-pressed="true">PT</button>
-    <button type="button" data-idioma="en" lang="en" title="English" aria-pressed="false">EN</button>
-  </div>
   <header>
     <div>
       <h1 data-t>Minha carteira</h1>
@@ -42,14 +38,17 @@
       <button id="salvar-money" class="simples" type="button" data-t>Salvar</button>
       <button id="atualizar" class="simples" type="button" data-t>Atualizar</button>
       <button id="limpar" class="simples" type="button" data-t>Limpar</button>
+      <div class="idioma" role="group" aria-label="Idioma · Language">
+        <button type="button" data-idioma="pt" lang="pt-BR" title="Português" aria-pressed="true">PT</button>
+        <button type="button" data-idioma="en" lang="en" title="English" aria-pressed="false">EN</button>
+      </div>
       <input id="arquivo-money" type="file" accept=".money" hidden>
     </div>
   </header>
 
   <section id="apresentacao" class="apresentacao">
-    <h2 data-t>Todo o seu patrimônio em um só total, em reais</h2>
-    <p data-t>Junte Bitcoin, investimentos da B3, ações da Revolut, imóveis e veículos, e acompanhe a evolução mês a mês. Não há cadastro: os dados ficam só nesta aba e no arquivo <b>.money</b>, cifrado com a sua senha, que você salva no seu computador. Para buscar preços e o saldo do Bitcoin, o portal consulta só os códigos dos ativos e os endereços da conta, em serviços públicos.</p>
-    <p class="suave" data-t>Já tem um arquivo? Clique em Abrir. Está começando? Use os cartões abaixo e, no fim, clique em Salvar.</p>
+    <h2><span data-t>Todo o seu patrimônio em um só total, em reais</span> <button class="dica-botao" type="button" data-ajuda="portal" aria-label="Como funciona" title="Como funciona">?</button></h2>
+    <p class="suave" data-t>Bitcoin, B3, Revolut, imóveis e veículos. Sem cadastro.</p>
   </section>
 
   <section class="fontes" aria-label="Fontes de dados">
@@ -124,6 +123,17 @@
   <h2 id="gerir-titulo"></h2>
   <ul id="gerir-lista" class="gerir"></ul>
   <div class="acoes"><button id="fechar-gerir" class="simples" type="button" data-t>Fechar</button></div>
+</dialog>
+<dialog id="ajuda-portal" class="ajuda" aria-labelledby="ajuda-portal-t">
+  <h2 id="ajuda-portal-t" data-t>Como funciona</h2>
+  <ol>
+    <li data-t>Junte Bitcoin, B3, Revolut, imóveis e veículos pelos cartões. O <b>?</b> de cada um explica como.</li>
+    <li data-t>Clique em <b>Salvar</b> para baixar o arquivo <b>.money</b>, cifrado com a sua senha.</li>
+    <li data-t>Da próxima vez, clique em <b>Abrir</b> e escolha esse arquivo.</li>
+    <li data-t>Em <b>Evolução</b>, grave o total uma vez por mês para ver o gráfico.</li>
+  </ol>
+  <p class="suave" data-t>Não há cadastro: os dados ficam só nesta aba e no seu arquivo. Para buscar preços e o saldo do Bitcoin, o portal consulta só os códigos dos ativos e os endereços da conta, em serviços públicos.</p>
+  <div class="acoes"><button class="simples fechar-ajuda" type="button" data-t>Entendi</button></div>
 </dialog>
 <dialog id="ajuda-bitcoin" class="ajuda" aria-labelledby="ajuda-bitcoin-t">
   <h2 id="ajuda-bitcoin-t" data-t>Como importar o Bitcoin</h2>
