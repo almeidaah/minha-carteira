@@ -26,6 +26,7 @@ Não há cadastro nem banco de dados. A página abre sempre em branco e só most
 1. Clique em **Abrir** e escolha o seu `.money`. Na primeira vez, comece pelos cartões.
 2. Importe ou altere o que quiser.
 3. Clique em **Salvar**. O navegador baixa um novo `.money`, e você guarda onde preferir.
+4. Clique em **Limpar** para tirar tudo da tela. O arquivo no seu computador não muda.
 
 Nada é salvo sozinho: se fechar a aba sem salvar, as alterações se perdem. O `.money` é cifrado com a sua senha (scrypt e AES-256-GCM). Sem ela, não há como abrir o arquivo nem recuperá-lo.
 
@@ -33,12 +34,12 @@ Nada é salvo sozinho: se fechar a aba sem salvar, as alterações se perdem. O 
 
 | O quê | Para onde |
 |---|---|
-| Chave pública do Bitcoin | servidor da Trezor, passando por `/api/consulta` |
+| Endereços das contas de Bitcoin, calculados no navegador | mempool.space e, se ele recusar, blockstream.info |
 | Códigos de ações e fundos, e datas para conferir preços | Yahoo Finance, passando por `/api/consulta` |
 | Pedido do preço do Bitcoin, com o horário de cada recebimento | Coinbase |
 | Pedido do câmbio, se o Yahoo falhar | AwesomeAPI |
 
-O arquivo `.money`, a senha, o Excel da B3, o PDF da Revolut, as quantidades e os valores nunca são enviados. `/api/consulta` só repassa a pergunta: não guarda nem registra nada. O projeto não usa nenhuma chave de API.
+A chave pública do Bitcoin, o arquivo `.money`, a senha, o Excel da B3, o PDF da Revolut, as quantidades e os valores nunca são enviados. `/api/consulta` só repassa a pergunta: não guarda nem registra nada. O projeto não usa nenhuma chave de API.
 
 ## Rodar no computador
 
@@ -64,4 +65,4 @@ Importe o repositório e clique em Deploy, sem mudar nenhuma opção: o `vercel.
 | `api/` | a única função que roda no servidor, a `/api/consulta` |
 | `testes/` | testes automáticos, só com dados inventados |
 
-As chaves públicas que aparecem nos testes são exemplos das especificações do Bitcoin (BIP84).
+As chaves públicas que aparecem nos testes são exemplos das especificações do Bitcoin (BIP84 e BIP86).

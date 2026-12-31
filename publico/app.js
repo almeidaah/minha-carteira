@@ -289,13 +289,13 @@ function abrirBem(b = null) {
   $('erro-bem').hidden = true; previaBem(); $('dlg-bem').showModal();
 }
 // Arquivo .money: o único lugar onde os dados ficam guardados. A senha fica só na memória desta página.
-let senhaMoney = null, enviarMoney = null;
+let senhaMoney = null, enviarMoney = null, limpando = false;
 function desenharArquivo() {
   const a = carteira.arquivo;
   $('arquivo-estado').textContent = a.vazia ? 'Abra o seu arquivo .money ou comece a cadastrar.'
     : a.pendente ? `Há alterações por salvar${a.salvoEm ? ` desde ${hora(a.salvoEm)}` : ''}. Salve o .money antes de fechar ou recarregar a página.` : `Tudo salvo no .money de ${hora(a.salvoEm)}.`;
   $('arquivo-estado').classList.toggle('pendente', a.pendente);
-  $('salvar-money').disabled = a.vazia;
+  $('salvar-money').disabled = $('limpar').disabled = a.vazia;
 }
 function pedirSenha({ titulo, texto, botao, repetir, enviar }) {
   $('form-money').reset(); $('erro-money').hidden = true;
@@ -357,6 +357,11 @@ $('form-xpub').onsubmit = async (ev) => {
   } catch (e) { $('erro-xpub').textContent = e.message; $('erro-xpub').hidden = false; } finally { $('salvar-xpub').disabled = false; }
 };
 $('salvar-money').onclick = salvarMoney;
+// Tudo vive na memória da aba, então recarregar é a forma mais segura de não deixar nada para trás.
+$('limpar').onclick = () => {
+  if (!confirm(carteira?.arquivo.pendente ? 'Há alterações que você ainda não salvou, e elas serão perdidas. Limpar mesmo assim?' : 'Tirar todos os dados da tela? O arquivo .money no seu computador não muda.')) return;
+  limpando = true; location.reload();
+};
 $('abrir-money').onclick = () => { avisar(''); $('arquivo-money').click(); };
 $('arquivo-money').onchange = () => { const [a] = $('arquivo-money').files; if (a) lerMoney(a); $('arquivo-money').value = ''; };
 $('fechar-money').onclick = () => $('dlg-money').close();
@@ -430,6 +435,6 @@ $('gravar').onclick = async () => {
 for (const b of document.querySelectorAll('[data-ajuda]')) b.onclick = () => $(`ajuda-${b.dataset.ajuda}`).showModal();
 for (const b of document.querySelectorAll('.fechar-ajuda')) b.onclick = () => b.closest('dialog').close();
 // Os dados estão só nesta aba: o navegador pergunta antes de sair se houver algo por salvar.
-addEventListener('beforeunload', (ev) => { if (carteira?.arquivo.pendente) ev.preventDefault(); });
+addEventListener('beforeunload', (ev) => { if (carteira?.arquivo.pendente && !limpando) ev.preventDefault(); });
 carregar(); carregarEvolucao();
 setInterval(() => { if (!document.hidden && !$('atualizar').disabled) carregar(); }, 60_000);

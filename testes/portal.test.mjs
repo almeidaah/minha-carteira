@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarPortal } from '../lib/portal.mjs';
-import { consultarConta } from '../lib/bitcoin.mjs';
 import { horaDe } from '../lib/bitcoin-medio.mjs';
 
 const ZPUB = 'zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs'; // exemplo público da especificação BIP84
@@ -29,9 +28,4 @@ test('com saldo guardado, não espera a rede', async () => {
   const portal = criarPortal({ inicial: { carteira }, consultar: () => { chamadas++; return new Promise(() => {}); } });
   for (let i = 0; i < 2; i++) assert.equal((await portal('GET', 'carteira')).fontes.bitcoin[0].saldo, 0.3);
   assert.equal(chamadas, 1);
-});
-test('tenta de novo quando os servidores recusam', async () => {
-  let n = 0;
-  const r = await consultarConta('k', async () => (++n < 5 ? { ok: false, status: 503 } : { ok: true, json: async () => ({ balance: '100000000', totalPages: 1, transactions: [] }) }), 1);
-  assert.deepEqual([r.saldo, n], [1, 5]);
 });
