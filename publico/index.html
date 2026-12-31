@@ -37,13 +37,14 @@
       <button id="abrir-money" class="simples" type="button">Abrir</button>
       <button id="salvar-money" class="simples" type="button">Salvar</button>
       <button id="atualizar" class="simples" type="button">Atualizar</button>
+      <button id="limpar" class="simples" type="button">Limpar</button>
       <input id="arquivo-money" type="file" accept=".money" hidden>
     </div>
   </header>
 
   <section id="apresentacao" class="apresentacao">
     <h2>Todo o seu patrimônio em um só total, em reais</h2>
-    <p>Junte Bitcoin, investimentos da B3, ações da Revolut, imóveis e veículos, e acompanhe a evolução mês a mês. Não há cadastro: os dados ficam só nesta aba e no arquivo <b>.money</b>, cifrado com a sua senha, que você salva no seu computador. Para buscar preços e o saldo do Bitcoin, o site consulta só os códigos dos ativos e a chave pública, sem guardar nada.</p>
+    <p>Junte Bitcoin, investimentos da B3, ações da Revolut, imóveis e veículos, e acompanhe a evolução mês a mês. Não há cadastro: os dados ficam só nesta aba e no arquivo <b>.money</b>, cifrado com a sua senha, que você salva no seu computador. Para buscar preços e o saldo do Bitcoin, o portal consulta só os códigos dos ativos e os endereços da conta, em serviços públicos.</p>
     <p class="suave">Já tem um arquivo? Clique em Abrir. Está começando? Use os cartões abaixo e, no fim, clique em Salvar.</p>
   </section>
 
@@ -89,7 +90,7 @@
     <p>No Trezor Suite, abra a conta de Bitcoin, vá em Detalhes e toque em "Mostrar chave pública".</p>
     <label>Chave pública <textarea id="chave" rows="3" required spellcheck="false" autocomplete="off" placeholder="xpub…, ypub… ou zpub…"></textarea></label>
     <label>Nome da conta <input id="rotulo" maxlength="40" placeholder="Trezor" autocomplete="off"></label>
-    <p class="suave">A chave fica no seu arquivo .money, quando você salvar. Para consultar o saldo, ela passa por este site e vai ao servidor da Trezor, sem ser guardada. Ela não permite gastar. Nunca digite aqui sua frase de recuperação.</p>
+    <p class="suave">A chave fica no seu arquivo .money, quando você salvar. Ela não sai do navegador: para ler o saldo, o portal calcula os endereços da conta e consulta cada um em mempool.space ou blockstream.info. Ela não permite gastar. Nunca digite aqui sua frase de recuperação.</p>
     <p id="erro-xpub" class="erro" role="alert" hidden></p>
     <div class="acoes"><button id="fechar-xpub" class="simples" type="button">Cancelar</button><button id="salvar-xpub" type="submit">Salvar chave</button></div>
   </form>
@@ -129,7 +130,7 @@
     <li>Copie o texto que começa com xpub, ypub ou zpub.</li>
     <li>Aqui, clique em <b>Informar xpub</b> e cole. Repita para cada conta: o portal soma todas.</li>
   </ol>
-  <p class="suave">A chave pública não permite gastar, mas mostra saldo e histórico. Para ler o saldo, ela passa por este site e vai ao servidor da Trezor, sem ser guardada. <b>Nunca digite as palavras de recuperação aqui nem em site nenhum.</b></p>
+  <p class="suave">A chave pública não permite gastar, mas mostra saldo e histórico. Ela não sai do navegador: para ler o saldo, o portal calcula os endereços da conta e consulta cada um em mempool.space ou blockstream.info. <b>Nunca digite as palavras de recuperação aqui nem em site nenhum.</b></p>
   <div class="acoes"><button class="simples fechar-ajuda" type="button">Entendi</button></div>
 </dialog>
 <dialog id="ajuda-b3" class="ajuda" aria-labelledby="ajuda-b3-t">
