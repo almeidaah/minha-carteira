@@ -23,7 +23,14 @@
 <main>
   <header>
     <div>
-      <h1 data-t>Meu patrimônio</h1>
+      <div class="linha-titulo">
+        <h1 data-t>Meu patrimônio</h1>
+        <div class="moedas" role="group" aria-label="Moeda do total">
+          <button type="button" data-moeda="BRL" title="Real (R$)" aria-pressed="true">R$</button>
+          <button type="button" data-moeda="EUR" title="Euro (€)" aria-pressed="false">€</button>
+          <button type="button" data-moeda="USD" title="Dólar (US$)" aria-pressed="false">US$</button>
+        </div>
+      </div>
       <div class="linha-total">
         <p id="total" class="total">—</p>
         <button id="olho" class="olho" type="button" aria-pressed="false" aria-label="Ocultar valores" title="Ocultar valores">

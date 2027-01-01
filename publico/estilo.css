@@ -129,11 +129,13 @@ button.dica-botao:hover { color: var(--tinta); border-color: var(--acao); opacit
 .apresentacao h2 { margin-bottom: 8px; font-size: 20px; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--grade); color: var(--tinta2); font-size: 14px; }
 
-.idioma { display: flex; border: 1px solid var(--eixo); border-radius: 8px; overflow: hidden; background: var(--nota); }
-.idioma button { min-width: 44px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--tinta2); font-size: 14px; }
-.idioma button:hover { color: var(--tinta); }
-.idioma button[aria-pressed="true"] { background: var(--acao); color: var(--sobre); }
-.idioma button:focus-visible { outline-offset: -3px; }
+.linha-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 4px; }
+.idioma, .moedas { display: flex; border: 1px solid var(--eixo); border-radius: 8px; overflow: hidden; background: var(--nota); }
+.idioma button, .moedas button { min-width: 44px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--tinta2); font-size: 14px; }
+.moedas button { min-height: 32px; padding: 0 10px; }
+.idioma button:hover, .moedas button:hover { color: var(--tinta); }
+.idioma button[aria-pressed="true"], .moedas button[aria-pressed="true"] { background: var(--acao); color: var(--sobre); }
+.idioma button:focus-visible, .moedas button:focus-visible { outline-offset: -3px; }
 .apresentacao h2 { display: flex; align-items: center; gap: 12px; }
 .apresentacao button.dica-botao { position: relative; top: auto; right: auto; flex: none; }
 /* Cinco cartões: três em cima e dois embaixo, sem deixar buraco na linha. */

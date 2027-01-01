@@ -25,7 +25,7 @@ test('todo texto fixo da página tem tradução', () => {
   assert.ok(chaves.length > 80);
   assert.deepEqual(faltam(chaves, TELA), []);
   const soltos = corpo.replace(marcado, '').replace(/<[^>]+>/g, '\n').split('\n').map((s) => s.trim()).filter((s) => /\p{L}{2}/u.test(s));
-  assert.deepEqual([...new Set(soltos)], ['Bitcoin', 'Revolut', '__VERSAO__', 'GitHub']);
+  assert.deepEqual([...new Set(soltos)], ['US$', 'Bitcoin', 'Revolut', '__VERSAO__', 'GitHub']);
 });
 test('todo texto montado pela página tem tradução', () => {
   const fonte = ler('publico/app.js');

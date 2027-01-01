@@ -12,7 +12,7 @@ const valor = (texto) => `${MARCA}${texto}${MARCA}`;
 const partes = (texto) => String(texto).split(MARCA).map((s, i) => (i % 2 ? el('span', { class: 'valor' }, s) : s)).filter((s) => s !== '');
 const falado = (texto) => texto.split(MARCA).map((s, i) => (i % 2 && oculto ? t('valor oculto') : s)).join('');
 const escrever = (id, texto) => $(id).replaceChildren(...partes(texto));
-let carteira = null, fotos = null, oculto = localStorage.getItem('ocultar') === '1';
+let carteira = null, fotos = null, oculto = localStorage.getItem('ocultar') === '1', moedaTotal = localStorage.getItem('moeda') ?? 'BRL';
 
 function el(nome, attrs = {}, ...filhos) {
   const svg = ['svg', 'path', 'line', 'text', 'circle'].includes(nome);
@@ -213,10 +213,19 @@ async function apagarFoto(p) {
   try { await api(`evolucao?data=${p.data}`, { method: 'DELETE' }); await carregarEvolucao(); } catch (e) { avisar(traduzir(e.message)); }
 }
 
+// O botão do topo muda só o total grande. Sem a cotação da moeda escolhida, ele volta para real até ela chegar.
+function desenharTotal() {
+  const emUso = convertido(carteira.total, moedaTotal) ? moedaTotal : 'BRL';
+  escrever('total', exibir(carteira.total, emUso));
+  for (const b of document.querySelectorAll('[data-moeda]')) {
+    b.setAttribute('aria-pressed', b.dataset.moeda === emUso);
+    b.disabled = b.dataset.moeda !== 'BRL' && !convertido(carteira.total, b.dataset.moeda);
+  }
+}
 function desenhar() {
   const c = carteira, f = c.fontes;
   $('apresentacao').hidden = !c.arquivo.vazia;
-  escrever('total', dinheiro(c.total));
+  desenharTotal();
   $('subtotal').textContent = `${c.dolar ? t`Dólar a ${cotacao(c.dolar)} · ` : ''}${c.euro ? t`Euro a ${cotacao(c.euro)} · ` : ''}${c.usdEur ? `US$ 1 = € ${c.usdEur.toLocaleString(local(), { minimumFractionDigits: 4, maximumFractionDigits: 4 })} · ` : ''}${t`Atualizado às ${new Date(c.geradoEm).toLocaleTimeString(local(), { timeStyle: 'short' })}`}`;
   desenharArquivo();
   const btc = c.posicoes.filter((p) => p.fonte === 'Bitcoin'), saldoBtc = btc.reduce((t, p) => t + (p.valorBRL ?? 0), 0);
@@ -373,6 +382,7 @@ function mostrarOlho() {
 }
 $('olho').onclick = () => { oculto = !oculto; localStorage.setItem('ocultar', oculto ? '1' : '0'); mostrarOlho(); if (carteira) desenhar(); };
 mostrarOlho();
+for (const b of document.querySelectorAll('[data-moeda]')) b.onclick = () => { moedaTotal = b.dataset.moeda; localStorage.setItem('moeda', moedaTotal); if (carteira) desenharTotal(); };
 $('atualizar').onclick = () => { avisar(''); carregar(); };
 for (const k of Object.keys(GERIR)) $(`gerir-${k}`).onclick = () => { gerindo = k; desenharGerir(); $('dlg-gerir').showModal(); };
 $('dlg-gerir').addEventListener('close', () => { gerindo = null; });
