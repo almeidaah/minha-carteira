@@ -1,9 +1,10 @@
+import { moedaDoBem } from '../lib/bens.mjs';
 import { criarPortal } from '../lib/portal.mjs';
 import { idiomaAtual, lerValor, local, mudarIdioma, t, traduzir } from './idioma.js';
 
 const $ = (id) => document.getElementById(id);
-// Uma cor fixa por classe. Na pizza, Tesouro entra em renda fixa, para não passar de oito cores; "Outros" é cinza.
-const ORDEM = ['Ações Revolut', 'Bitcoin', 'Ações B3', 'FIIs e fundos', 'ETFs B3', 'Renda fixa', 'Imóveis', 'Veículos', 'Outros'];
+// Uma cor fixa por classe. Na pizza, Tesouro entra em renda fixa, para não criar mais cores; "Outros" é cinza.
+const ORDEM = ['Ações Revolut', 'Bitcoin', 'Ações B3', 'FIIs e fundos', 'ETFs B3', 'Renda fixa', 'Imóveis', 'Veículos', 'Reservas', 'Outros'];
 const grupo = (classe) => (classe === 'Tesouro Direto' ? 'Renda fixa' : ORDEM.includes(classe) ? classe : 'Outros');
 // Todo valor da carteira sai entre duas marcas invisíveis. Ao ir para a tela, vira um <span class="valor">, que o olho desfoca.
 const MARCA = '\u2063';
@@ -20,10 +21,11 @@ function el(nome, attrs = {}, ...filhos) {
   e.append(...filhos.filter((f) => f !== null && f !== undefined).flatMap((f) => (typeof f === 'string' && f.includes(MARCA) ? partes(f) : [f])));
   return e;
 }
-// Casinha para imóveis e carrinho para veículos.
+// Casinha para imóveis, carrinho para veículos e carteira para reservas.
 const DESENHOS = {
   'Imóveis': 'M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5',
   'Veículos': 'M3 16v-3.5l2.5-1L7.5 7h8l3 4.5 2.5 1V16h-2M9 16h6M5 16H3M5.5 11.5h13M5 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  'Reservas': 'M17 8V5H6.5a2.5 2.5 0 0 0 0 5M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.5A1.5 1.5 0 0 0 18.5 8H6M16 13.5h.01',
 };
 const icone = (classe) => (DESENHOS[classe] ? el('svg', { class: 'icone', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, el('path', { d: DESENHOS[classe] })) : null);
 // Câmbio e porcentagens continuam visíveis; o resto fica desfocado quando os valores estão ocultos.
@@ -31,13 +33,20 @@ const cotacao = (v) => v.toLocaleString(local(), { style: 'currency', currency: 
 const dinheiro = (v, moeda = 'BRL') => (v === null || v === undefined ? '—' : valor(v.toLocaleString(local(), { style: 'currency', currency: moeda })));
 const qtd = (v) => (v === null || v === undefined ? '—' : valor(v.toLocaleString(local(), { maximumFractionDigits: 8 })));
 const pct = (v) => v.toLocaleString(local(), { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
-// Nos cartões e na tabela, Revolut e veículos aparecem em euro e Bitcoin em dólar; a soma e a pizza são em reais.
-const moedaDa = (fonte) => ({ Revolut: ['EUR', carteira.euro], Bitcoin: ['USD', carteira.dolar], 'Veículos': ['EUR', carteira.euro] })[fonte] ?? ['BRL', 1];
+// Nos cartões e na tabela, Revolut e veículos aparecem em euro e Bitcoin em dólar; a soma e a pizza são em reais. Cada reserva aparece na própria moeda.
+const moedaDa = (fonte) => ({ Revolut: ['EUR', carteira.euro], Bitcoin: ['USD', carteira.dolar], 'Veículos': ['EUR', carteira.euro], EUR: ['EUR', carteira.euro], USD: ['USD', carteira.dolar] })[fonte] ?? ['BRL', 1];
+const origem = (p) => (p.fonte === 'Reservas' ? p.moeda : p.fonte);
 const convertido = (v, fonte) => v !== null && moedaDa(fonte)[0] !== 'BRL' && moedaDa(fonte)[1] > 0;
 const exibir = (v, fonte) => (convertido(v, fonte) ? dinheiro(v / moedaDa(fonte)[1], moedaDa(fonte)[0]) : dinheiro(v));
 // Em reais, com o valor na moeda original entre parênteses.
 const original = (v, fonte) => (convertido(v, fonte) ? `(${exibir(v, fonte)})` : null);
-const emReais = (v, fonte) => [dinheiro(v), original(v, fonte)].filter(Boolean).join(' ');
+// Reservas podem misturar moedas: soma cada uma em separado. Com real no meio, diz "inclui".
+function originalDasReservas(posicoes) {
+  const somas = { BRL: 0, EUR: 0, USD: 0 };
+  for (const p of posicoes) if (p.fonte === 'Reservas' && p.valorBRL) somas[p.moeda] += p.valorBRL;
+  const lista = ['EUR', 'USD'].filter((m) => somas[m]).map((m) => exibir(somas[m], m)).join(' + ');
+  return !lista ? null : `(${somas.BRL ? t`inclui ${lista}` : lista})`;
+}
 const dia = (s) => { const [a, m, d] = s.slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
 const hora = (s) => new Date(s).toLocaleString(local(), { dateStyle: 'short', timeStyle: 'short' });
 
@@ -91,21 +100,23 @@ function desenharPizza(posicoes) {
   const somas = new Map();
   for (const p of posicoes) if (p.valorBRL > 0) somas.set(grupo(p.classe), (somas.get(grupo(p.classe)) ?? 0) + p.valorBRL);
   const fatias = ORDEM.filter((c) => somas.has(c)).map((c) => ({ classe: c, fonte: c === 'Ações Revolut' ? 'Revolut' : c, cor: ORDEM.indexOf(c) + 1, valor: somas.get(c) }));
+  for (const f of fatias) f.nota = f.classe === 'Reservas' ? originalDasReservas(posicoes) : original(f.valor, f.fonte);
+  const dicaDe = (f) => `${t(f.classe)}: ${[dinheiro(f.valor), f.nota].filter(Boolean).join(' ')} · ${pct(f.valor / total)}`;
   const total = fatias.reduce((t, f) => t + f.valor, 0);
   $('pizza').hidden = !total;
   if (!total) return;
   const svg = el('svg', { viewBox: '-110 -110 220 220', role: 'group', 'aria-label': t('Divisão da carteira por classe') });
   const ponto = (a, r) => `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`;
-  if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), `${t(fatias[0].classe)}: ${emReais(total, fatias[0].fonte)} · ${pct(1)}`));
+  if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), dicaDe(fatias[0])));
   let a = 0;
   for (const f of fatias.length > 1 ? fatias : []) {
     const passo = Math.min((f.valor / total) * 2 * Math.PI, 2 * Math.PI - 1e-4), b = a + passo, g = passo > Math.PI ? 1 : 0;
-    svg.append(comDica(el('path', { class: `fatia f${f.cor}`, d: `M0 0L${ponto(a, 104)}A104 104 0 ${g} 1 ${ponto(b, 104)}Z` }), `${t(f.classe)}: ${emReais(f.valor, f.fonte)} · ${pct(f.valor / total)}`));
+    svg.append(comDica(el('path', { class: `fatia f${f.cor}`, d: `M0 0L${ponto(a, 104)}A104 104 0 ${g} 1 ${ponto(b, 104)}Z` }), dicaDe(f)));
     a = b;
   }
   const legenda = tabela([
     { titulo: t('Classe'), valor: (f) => [el('span', { class: `k f${f.cor}` }), t(f.classe)] },
-    { titulo: t('Valor'), n: 1, valor: (f) => [dinheiro(f.valor), convertido(f.valor, f.fonte) ? el('small', {}, original(f.valor, f.fonte)) : null].filter(Boolean) },
+    { titulo: t('Valor'), n: 1, valor: (f) => [dinheiro(f.valor), f.nota ? el('small', {}, f.nota) : null].filter(Boolean) },
     { titulo: t('Parte'), n: 1, valor: (f) => pct(f.valor / total) },
   ], [...fatias].sort((x, y) => y.valor - x.valor));
   $('pizza').replaceChildren(svg, legenda);
@@ -121,15 +132,15 @@ function precoHoje(p) {
 
 const vazio = (texto) => el('p', { class: 'vazio' }, texto);
 
-// Vencimentos e datas de imóveis e veículos são texto do portal; o resto é nome próprio e não muda.
-const nomeDe = (p) => (['B3', 'Imóveis', 'Veículos'].includes(p.fonte) ? traduzir(p.nome) : p.nome);
+// Vencimentos e datas de imóveis, veículos e reservas são texto do portal; o resto é nome próprio e não muda.
+const nomeDe = (p) => (['B3', 'Imóveis', 'Veículos', 'Reservas'].includes(p.fonte) ? traduzir(p.nome) : p.nome);
 function desenharPosicoes(c) {
   desenharPizza(c.posicoes);
   $('tabela-posicao').replaceChildren(c.posicoes.length ? tabela([
     { titulo: t('Ativo'), ordem: 'ativo', valor: (p) => [icone(p.classe), p.ativo, p.nome ? el('small', { title: nomeDe(p) }, nomeDe(p)) : null].filter(Boolean) },
     { titulo: t('Classe'), ordem: 'classe', valor: (p) => t(p.classe) },
     { titulo: t('Preço hoje'), n: 1, valor: precoHoje },
-    { titulo: t('Valor hoje'), n: 1, ordem: 'valor', valor: (p) => (convertido(p.valorBRL, p.fonte) ? [exibir(p.valorBRL, p.fonte), el('small', {}, dinheiro(p.valorBRL))] : dinheiro(p.valorBRL)) },
+    { titulo: t('Valor hoje'), n: 1, ordem: 'valor', valor: (p) => (convertido(p.valorBRL, origem(p)) ? [exibir(p.valorBRL, origem(p)), el('small', {}, dinheiro(p.valorBRL))] : dinheiro(p.valorBRL)) },
     { titulo: t('% da carteira'), n: 1, ordem: 'parte', valor: (p) => (p.valorBRL === null || !c.total ? '—' : pct(p.valorBRL / c.total)) },
   ], ordenar(c.posicoes)) : vazio(t('Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.')));
 }
@@ -229,10 +240,17 @@ function desenhar() {
     el('div', {}, f.revolut.dataExtrato ? t`Extrato de ${dia(f.revolut.dataExtrato)}` : t`Última operação em ${dia(f.revolut.ultimaOperacao)}`)] : [t('Envie o "Account Statement" de ações em PDF.')]));
   botao('abrir-revolut', f.revolut ? t('Novo extrato') : t('Enviar extrato'), Boolean(f.revolut));
   const bens = c.posicoes.filter((p) => ['Imóveis', 'Veículos'].includes(p.fonte));
-  $('info-bens').replaceChildren(...(c.bens.length ? [
+  const { proprios, reservas } = separar(c.bens);
+  $('info-bens').replaceChildren(...(proprios.length ? [
     el('strong', { class: 'saldo' }, dinheiro(bens.reduce((t, p) => t + (p.valorBRL ?? 0), 0))),
-    el('div', { class: 'nomes' }, ...c.bens.map((b) => el('span', {}, icone(CLASSE_BEM[b.tipo]), b.nome)))] : [t('Imóveis em real e veículos em euro, com o valor que você informar.')]));
-  botao('abrir-bem', c.bens.length ? t('Novo bem') : t('Adicionar bem'), c.bens.length > 0);
+    el('div', { class: 'nomes' }, ...proprios.map((b) => el('span', {}, icone(CLASSE_BEM[b.tipo]), b.nome)))] : [t('Imóveis em real e veículos em euro, com o valor que você informar.')]));
+  botao('abrir-bem', proprios.length ? t('Novo bem') : t('Adicionar bem'), proprios.length > 0);
+  const nota = originalDasReservas(c.posicoes);
+  $('info-reservas').replaceChildren(...(reservas.length ? [
+    el('strong', { class: 'saldo' }, dinheiro(c.posicoes.filter((p) => p.fonte === 'Reservas').reduce((t, p) => t + (p.valorBRL ?? 0), 0))),
+    nota ? el('div', {}, nota) : null,
+    el('div', { class: 'nomes' }, ...reservas.map((b) => el('span', {}, b.nome)))].filter(Boolean) : [t('Dinheiro guardado em real, euro ou dólar, com a cotação do dia.')]));
+  botao('abrir-reserva', reservas.length ? t('Nova reserva') : t('Adicionar reserva'), reservas.length > 0);
   desenharGerir();
   $('avisos').hidden = !c.avisos.length;
   $('avisos').replaceChildren(...c.avisos.map((a) => el('li', {}, traduzir(a))));
@@ -243,6 +261,9 @@ async function carregar() {
   $('atualizar').disabled = true;
   try { carteira = await api('carteira'); desenhar(); } catch (e) { avisar(traduzir(e.message)); } finally { $('atualizar').disabled = false; }
 }
+const separar = (bens) => ({ proprios: bens.filter((b) => b.tipo !== 'reserva'), reservas: bens.filter((b) => b.tipo === 'reserva') });
+const itemDoBem = (b) => ({ nome: b.nome, icone: CLASSE_BEM[b.tipo], detalhe: `${dinheiro(b.valor, moedaDoBem(b))} · ${t`informado em ${dia(b.informadoEm)}`}`,
+  acoes: [[t('Editar'), () => abrirBem(b)], [t('Remover'), () => excluir(t`Remover ${b.nome} do portal?`, `bens?id=${encodeURIComponent(b.id)}`)]] });
 // "Gerenciar": lista de cada fonte, com editar e remover fora do cartão.
 let gerindo = null;
 const GERIR = {
@@ -252,8 +273,8 @@ const GERIR = {
     acoes: [[t('Remover'), () => excluir(t('Apagar do portal tudo o que veio dos extratos da Revolut?'), 'revolut')]] }] : [] }),
   b3: (c) => ({ titulo: t('Dados da B3'), itens: c.fontes.b3 ? [{ nome: t('Posição da B3'), detalhe: `${papeis(c.fontes.b3.posicoes)} · ${t`enviada em ${hora(c.fontes.b3.atualizadoEm)}`}`,
     acoes: [[t('Remover'), () => excluir(t('Apagar do portal tudo o que veio da B3?'), 'b3')]] }] : [] }),
-  bens: (c) => ({ titulo: t('Imóveis e veículos'), itens: c.bens.map((b) => ({ nome: b.nome, icone: CLASSE_BEM[b.tipo], detalhe: `${dinheiro(b.valor, MOEDA_BEM[b.tipo])} · ${t`informado em ${dia(b.informadoEm)}`}`,
-    acoes: [[t('Editar'), () => abrirBem(b)], [t('Remover'), () => excluir(t`Remover ${b.nome} do portal?`, `bens?id=${encodeURIComponent(b.id)}`)]] })) }),
+  bens: (c) => ({ titulo: t('Imóveis e veículos'), itens: separar(c.bens).proprios.map(itemDoBem) }),
+  reservas: (c) => ({ titulo: t('Reservas'), itens: separar(c.bens).reservas.map(itemDoBem) }),
 };
 function desenharGerir() {
   for (const k of Object.keys(GERIR)) $(`gerir-${k}`).hidden = !GERIR[k](carteira).itens.length;
@@ -270,11 +291,12 @@ async function excluir(pergunta, caminho) {
   if (!confirm(pergunta)) return;
   try { await api(caminho, { method: 'DELETE' }); await carregar(); } catch (e) { $('dlg-gerir').close(); avisar(traduzir(e.message)); }
 }
-const CLASSE_BEM = { imovel: 'Imóveis', veiculo: 'Veículos' };
-const MOEDA_BEM = { imovel: 'BRL', veiculo: 'EUR' };
-let bemEditado = null;
+const CLASSE_BEM = { imovel: 'Imóveis', veiculo: 'Veículos', reserva: 'Reservas' };
+const bemNoFormulario = () => ({ id: bemEditado?.id, tipo: reservando ? 'reserva' : $('bem-tipo').value, moeda: reservando ? $('bem-moeda').value : undefined, nome: $('bem-nome').value, valor: lerValor($('bem-valor').value) });
+let bemEditado = null, reservando = false;
 function previaBem() {
-  const moeda = MOEDA_BEM[$('bem-tipo').value], v = lerValor($('bem-valor').value);
+  const b = bemNoFormulario(), moeda = moedaDoBem(b), v = b.valor;
+  if (reservando) return previaReserva(moeda, v);
   const veiculo = moeda === 'EUR';
   $('bem-rotulo-nome').textContent = veiculo ? t('Modelo') : t('Nome do imóvel');
   $('bem-nome').placeholder = veiculo ? t('Ex.: Golf 2021') : t('Ex.: Apartamento');
@@ -282,11 +304,20 @@ function previaBem() {
   $('bem-valor').placeholder = veiculo ? t('Ex.: 18.000') : t('Ex.: 450.000');
   $('bem-previa').textContent = v ? t`Será salvo como ${v.toLocaleString(local(), { style: 'currency', currency: moeda })}.` : t('O valor não se atualiza sozinho. Edite quando mudar.');
 }
-function abrirBem(b = null) {
-  bemEditado = b;
+function previaReserva(moeda, v) {
+  const fx = moeda === 'BRL' ? null : moedaDa(moeda)[1];
+  $('bem-rotulo-nome').textContent = t('Nome da reserva'); $('bem-nome').placeholder = t('Ex.: Reserva de emergência');
+  $('bem-rotulo').textContent = moeda === 'BRL' ? t('Valor em R$') : moeda === 'EUR' ? t('Valor em €') : t('Valor em US$'); $('bem-valor').placeholder = t('Ex.: 10.000');
+  $('bem-previa').textContent = !v ? t('A quantia só muda quando você editar. Em euro e dólar, o valor em reais segue a cotação do dia.')
+    : `${t`Será salvo como ${v.toLocaleString(local(), { style: 'currency', currency: moeda })}.`}${fx ? ` ${t`Pela cotação de agora: ${cotacao(v * fx)}.`}` : ''}`;
+}
+function abrirBem(b = null, reserva = b?.tipo === 'reserva') {
+  bemEditado = b; reservando = reserva;
   $('form-bem').reset();
-  $('dlg-bem-titulo').textContent = b ? t('Editar bem') : t('Adicionar bem');
-  if (b) { $('bem-tipo').value = b.tipo; $('bem-nome').value = b.nome; $('bem-valor').value = b.valor.toLocaleString(local()); }
+  $('bem-campo-tipo').hidden = reserva; $('bem-campo-moeda').hidden = !reserva;
+  $('dlg-bem-titulo').textContent = reserva ? (b ? t('Editar reserva') : t('Adicionar reserva')) : b ? t('Editar bem') : t('Adicionar bem');
+  $('salvar-bem').textContent = reserva ? t('Salvar reserva') : t('Salvar bem');
+  if (b) { $(reserva ? 'bem-moeda' : 'bem-tipo').value = reserva ? b.moeda : b.tipo; $('bem-nome').value = b.nome; $('bem-valor').value = b.valor.toLocaleString(local()); }
   $('erro-bem').hidden = true; previaBem(); $('dlg-bem').showModal();
 }
 // Arquivo .money: o único lugar onde os dados ficam guardados. A senha fica só na memória desta página.
@@ -374,13 +405,14 @@ $('form-money').onsubmit = async (ev) => {
   catch (e) { $('erro-money').textContent = traduzir(e.message); $('erro-money').hidden = false; } finally { $('ok-money').disabled = false; }
 };
 $('abrir-bem').onclick = () => abrirBem();
+$('abrir-reserva').onclick = () => abrirBem(null, true);
 $('fechar-bem').onclick = () => $('dlg-bem').close();
-$('bem-tipo').onchange = $('bem-valor').oninput = previaBem;
+$('bem-tipo').onchange = $('bem-moeda').onchange = $('bem-valor').oninput = previaBem;
 $('form-bem').onsubmit = async (ev) => {
   ev.preventDefault();
   $('salvar-bem').disabled = true; $('erro-bem').hidden = true;
   try {
-    await api('bens', { method: 'POST', body: JSON.stringify({ id: bemEditado?.id, tipo: $('bem-tipo').value, nome: $('bem-nome').value, valor: lerValor($('bem-valor').value) }) });
+    await api('bens', { method: 'POST', body: JSON.stringify(bemNoFormulario()) });
     $('dlg-bem').close(); await carregar();
   } catch (e) { $('erro-bem').textContent = traduzir(e.message); $('erro-bem').hidden = false; } finally { $('salvar-bem').disabled = false; }
 };

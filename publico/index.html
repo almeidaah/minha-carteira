@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minha Carteira: Bitcoin, B3, Revolut e imóveis em um só lugar</title>
-<meta name="description" content="Consolidador de patrimônio gratuito e privado. Some Bitcoin pela xpub, posição da B3, ações da Revolut, imóveis e veículos em reais. Seus dados ficam em um arquivo cifrado só seu.">
+<meta name="description" content="Consolidador de patrimônio gratuito e privado. Some Bitcoin pela xpub, posição da B3, ações da Revolut, imóveis, veículos e reservas em reais. Seus dados ficam em um arquivo cifrado só seu.">
 <link rel="canonical" href="__SITE__/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1d5c3c">
@@ -48,7 +48,7 @@
 
   <section id="apresentacao" class="apresentacao">
     <h2><span data-t>Todo o seu patrimônio em um só total, em reais</span> <button class="dica-botao" type="button" data-ajuda="portal" aria-label="Como funciona" title="Como funciona">?</button></h2>
-    <p class="suave" data-t>Bitcoin, B3, Revolut, imóveis e veículos. Sem cadastro.</p>
+    <p class="suave" data-t>Bitcoin, B3, Revolut, imóveis, veículos e reservas. Sem cadastro.</p>
   </section>
 
   <section class="fontes" aria-label="Fontes de dados">
@@ -56,6 +56,7 @@
     <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V5M17 16V9"/></svg></span>B3</h2><button class="dica-botao" type="button" data-ajuda="b3" aria-label="Como importar: B3" title="Como importar">?</button><div id="info-b3" class="suave"></div><div class="rodape"><button id="abrir-b3" type="button" data-t>Enviar Excel</button><button id="gerir-b3" class="link" type="button" hidden data-t>Gerenciar</button></div><input id="arquivo-b3" type="file" accept=".xlsx" hidden></article>
     <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M4 12h16M12 4c2.6 2.2 3.8 4.9 3.8 8s-1.2 5.8-3.8 8c-2.6-2.2-3.8-4.9-3.8-8s1.2-5.8 3.8-8"/></svg></span>Revolut</h2><button class="dica-botao" type="button" data-ajuda="revolut" aria-label="Como importar: Revolut" title="Como importar">?</button><div id="info-revolut" class="suave"></div><div class="rodape"><button id="abrir-revolut" type="button" data-t>Enviar extrato</button><button id="gerir-revolut" class="link" type="button" hidden data-t>Gerenciar</button></div><input id="arquivo" type="file" accept=".pdf,.xlsx,.csv" hidden></article>
     <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9M10.5 19v-5h3v5"/></svg></span><span data-t>Imóveis e veículos</span></h2><button class="dica-botao" type="button" data-ajuda="bens" aria-label="Como importar: Imóveis e veículos" title="Como importar">?</button><div id="info-bens" class="suave"></div><div class="rodape"><button id="abrir-bem" type="button" data-t>Adicionar bem</button><button id="gerir-bens" class="link" type="button" hidden data-t>Gerenciar</button></div></article>
+    <article><h2><span class="moeda" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 8V5H6.5a2.5 2.5 0 0 0 0 5M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.5A1.5 1.5 0 0 0 18.5 8H6M16 13.5h.01"/></svg></span><span data-t>Reservas</span></h2><button class="dica-botao" type="button" data-ajuda="reservas" aria-label="Como incluir reservas" title="Como incluir reservas">?</button><div id="info-reservas" class="suave"></div><div class="rodape"><button id="abrir-reserva" type="button" data-t>Adicionar reserva</button><button id="gerir-reservas" class="link" type="button" hidden data-t>Gerenciar</button></div></article>
   </section>
 
   <p id="mensagem" class="mensagem" role="status" hidden></p>
@@ -101,7 +102,8 @@
 <dialog id="dlg-bem" aria-labelledby="dlg-bem-titulo">
   <form id="form-bem">
     <h2 id="dlg-bem-titulo" data-t>Adicionar bem</h2>
-    <label><span data-t>Tipo</span> <select id="bem-tipo"><option value="imovel" data-t>Imóvel (em real)</option><option value="veiculo" data-t>Veículo (em euro)</option></select></label>
+    <label id="bem-campo-tipo"><span data-t>Tipo</span> <select id="bem-tipo"><option value="imovel" data-t>Imóvel (em real)</option><option value="veiculo" data-t>Veículo (em euro)</option></select></label>
+    <label id="bem-campo-moeda" hidden><span data-t>Moeda</span> <select id="bem-moeda"><option value="BRL" data-t>Real (R$)</option><option value="EUR" data-t>Euro (€)</option><option value="USD" data-t>Dólar (US$)</option></select></label>
     <label><span id="bem-rotulo-nome" data-t>Nome do imóvel</span> <input id="bem-nome" maxlength="60" required autocomplete="off" placeholder="Ex.: Apartamento"></label>
     <label><span id="bem-rotulo" data-t>Valor aproximado de mercado em R$</span> <input id="bem-valor" inputmode="decimal" required autocomplete="off" placeholder="Ex.: 450.000"></label>
     <p id="bem-previa" class="suave" aria-live="polite" data-t>O valor não se atualiza sozinho. Edite quando mudar.</p>
@@ -127,7 +129,7 @@
 <dialog id="ajuda-portal" class="ajuda" aria-labelledby="ajuda-portal-t">
   <h2 id="ajuda-portal-t" data-t>Como funciona</h2>
   <ol>
-    <li data-t>Junte Bitcoin, B3, Revolut, imóveis e veículos pelos cartões. O <b>?</b> de cada um explica como.</li>
+    <li data-t>Junte Bitcoin, B3, Revolut, imóveis, veículos e reservas pelos cartões. O <b>?</b> de cada um explica como.</li>
     <li data-t>Clique em <b>Salvar</b> para baixar o arquivo <b>.money</b>, cifrado com a sua senha.</li>
     <li data-t>Da próxima vez, clique em <b>Abrir</b> e escolha esse arquivo.</li>
     <li data-t>Em <b>Evolução</b>, grave o total uma vez por mês para ver o gráfico.</li>
@@ -179,6 +181,16 @@
     <li data-t>Para veículo, informe o modelo e o valor, em <b>euros</b>. No total, ele é convertido para reais.</li>
   </ol>
   <p class="suave" data-t>Esses valores não mudam sozinhos. Para atualizar, use <b>Gerenciar</b> no cartão.</p>
+  <div class="acoes"><button class="simples fechar-ajuda" type="button" data-t>Entendi</button></div>
+</dialog>
+<dialog id="ajuda-reservas" class="ajuda" aria-labelledby="ajuda-reservas-t">
+  <h2 id="ajuda-reservas-t" data-t>Como incluir reservas</h2>
+  <ol>
+    <li data-t>Clique em <b>Adicionar reserva</b> e dê um nome, como "Reserva de emergência".</li>
+    <li data-t>Escolha a moeda: <b>real</b>, <b>euro</b> ou <b>dólar</b>.</li>
+    <li data-t>Informe a quantia nessa moeda.</li>
+  </ol>
+  <p class="suave" data-t>Em euro e dólar, o valor em reais acompanha a cotação do dia. A quantia não muda sozinha: para atualizar, use <b>Gerenciar</b> no cartão.</p>
   <div class="acoes"><button class="simples fechar-ajuda" type="button" data-t>Entendi</button></div>
 </dialog>
 <div id="dica" class="dica" hidden></div>

@@ -1,6 +1,6 @@
 # Minha Carteira
 
-Um painel pessoal que junta Bitcoin, B3, Revolut, imóveis e veículos em um só total, em reais.
+Um painel pessoal que junta Bitcoin, B3, Revolut, imóveis, veículos e reservas em um só total, em reais.
 
 Não há cadastro nem banco de dados. A página abre sempre em branco e só mostra algo depois que você importa os seus dados ou abre o seu arquivo `.money`.
 
@@ -21,6 +21,7 @@ Não há cadastro nem banco de dados. A página abre sempre em branco e só most
 | B3 | Excel de Posição da Área do Investidor | bolsa com preço do dia; renda fixa e Tesouro com o valor do arquivo |
 | Revolut | PDF "Account statement" de ações, em inglês | preço do dia |
 | Imóveis e veículos | valor informado por você (imóvel em real, veículo em euro) | manual |
+| Reservas | quantia informada por você, em real, euro ou dólar | câmbio automático |
 
 ## Como usar
 
