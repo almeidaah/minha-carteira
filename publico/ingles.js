@@ -1,8 +1,8 @@
 // Tradução para o inglês. A chave é o texto original em português; {0}, {1}… são os valores encaixados.
 export const TELA = {
   // Topo e apresentação
-  'Minha Carteira: Bitcoin, B3, Revolut e imóveis em um só lugar': 'My Portfolio: Bitcoin, B3, Revolut and real estate in one place',
-  'Minha carteira': 'My portfolio', 'Minha Carteira · versão': 'My Portfolio · version',
+  'Meu Patrimônio: Bitcoin, B3, Revolut e imóveis em um só lugar': 'My Net Worth: Bitcoin, B3, Revolut and real estate in one place',
+  'Meu patrimônio': 'My net worth', 'Meu Patrimônio · versão': 'My Net Worth · version',
   'Abrir': 'Open', 'Salvar': 'Save', 'Atualizar': 'Refresh', 'Limpar': 'Clear', 'Mostrar valores': 'Show amounts', 'Ocultar valores': 'Hide amounts', 'valor oculto': 'hidden amount',
   'Todo o seu patrimônio em um só total, em reais': 'Everything you own in a single total, in Brazilian reais',
   'Bitcoin, B3, Revolut, imóveis, veículos e reservas. Sem cadastro.': 'Bitcoin, B3, Revolut, real estate, vehicles and cash reserves. No sign-up.',
@@ -23,8 +23,8 @@ export const TELA = {
   'Envie o "Account Statement" de ações em PDF.': 'Upload the stocks "Account statement" PDF.', 'Enviar extrato': 'Upload statement', 'Novo extrato': 'New statement', 'ação': 'stock', 'ações': 'stocks', 'Extrato de {0}': 'Statement from {0}', 'Última operação em {0}': 'Last trade on {0}',
   'Imóveis em real e veículos em euro, com o valor que você informar.': 'Real estate in reais and vehicles in euros, at the value you enter.', 'Adicionar bem': 'Add asset', 'Novo bem': 'New asset',
   // Posição
-  'Telas': 'Views', 'Posição': 'Holdings', 'Evolução': 'History', 'Divisão da carteira por classe': 'Portfolio split by class',
-  'Ativo': 'Asset', 'Classe': 'Class', 'Valor': 'Value', 'Parte': 'Share', 'Preço hoje': 'Price today', 'Valor hoje': 'Value today', '% da carteira': '% of portfolio', 'no extrato: {0}': 'on statement: {0}',
+  'Telas': 'Views', 'Posição': 'Holdings', 'Evolução': 'History', 'Divisão do patrimônio por classe': 'Net worth split by class',
+  'Ativo': 'Asset', 'Classe': 'Class', 'Valor': 'Value', 'Parte': 'Share', 'Preço hoje': 'Price today', 'Valor hoje': 'Value today', '% do patrimônio': '% of net worth', 'no extrato: {0}': 'on statement: {0}',
   'Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.': 'No holdings yet. Open your .money file or start with one of the buttons above.',
   'Ações Revolut': 'Revolut stocks', 'Bitcoin': 'Bitcoin', 'Ações B3': 'B3 stocks', 'FIIs e fundos': 'REITs and funds', 'ETFs B3': 'B3 ETFs', 'Renda fixa': 'Fixed income', 'Tesouro Direto': 'Tesouro Direto', 'Imóveis': 'Real estate', 'Veículos': 'Vehicles', 'Reservas': 'Cash reserves', 'Outros': 'Other',
   // Evolução
@@ -97,7 +97,7 @@ export const MENSAGENS = {
   'Renda Fixa': 'Fixed income', 'Fundo de Investimento': 'Investment funds', 'Ações': 'Stocks',
   'Escolha imóvel ou veículo.': 'Choose real estate or vehicle.', 'Dê um nome ao bem.': 'Give the asset a name.', 'Escolha real, euro ou dólar.': 'Choose real, euro or dollar.', 'Dê um nome à reserva.': 'Give the reserve a name.', 'Informe um valor maior que zero.': 'Enter a value greater than zero.', 'Esse bem não existe mais.': 'This asset no longer exists.',
   'Isso parece uma chave privada ou frase de recuperação. Nunca digite isso em lugar nenhum: o portal só precisa da chave pública (xpub, ypub ou zpub).': 'This looks like a private key or recovery phrase. Never type it anywhere: the portal only needs the public key (xpub, ypub or zpub).', 'Não reconheci a chave. Ela começa com xpub, ypub ou zpub.': 'Key not recognised. It starts with xpub, ypub or zpub.', 'Há caracteres sobrando em volta da chave. Copie só a chave pública.': 'There are extra characters around the key. Copy only the public key.', 'A chave está incompleta ou com algum caractere trocado. Copie de novo no Trezor Suite.': 'The key is incomplete or has a wrong character. Copy it again from Trezor Suite.', 'Essa chave já está cadastrada.': 'This key has already been added.',
-  'Não gravei, porque o total ficaria errado: sem valor agora para {0}. Tente de novo em alguns minutos.': 'Not recorded, because the total would be wrong: no value right now for {0}. Try again in a few minutes.', 'Ainda não há nada na carteira para gravar.': 'There is nothing in the portfolio to record yet.',
+  'Não gravei, porque o total ficaria errado: sem valor agora para {0}. Tente de novo em alguns minutos.': 'Not recorded, because the total would be wrong: no value right now for {0}. Try again in a few minutes.', 'Ainda não há nada no portal para gravar.': 'There is nothing in the portfolio to record yet.',
   'Use uma senha de pelo menos {0} dígitos ou letras.': 'Use a password with at least {0} digits or letters.', 'Esse não é um arquivo .money válido.': 'This is not a valid .money file.', 'Esse arquivo foi feito por outra versão do portal.': 'This file was made by another version of the portal.', 'Senha errada ou arquivo danificado. Nada foi alterado no portal.': 'Wrong password or damaged file. Nothing was changed.', 'O conteúdo desse arquivo está incompleto. Nada foi alterado no portal.': 'The content of this file is incomplete. Nothing was changed.',
   'Esse arquivo é um PDF. Exporte o extrato em Excel ou CSV.': 'This file is a PDF. Export the statement as Excel or CSV.', 'O arquivo Excel está corrompido.': 'The Excel file is corrupted.', 'Não encontrei nenhuma planilha no arquivo.': 'No worksheet was found in the file.', 'O arquivo é grande demais (máximo de 20 MB).': 'The file is too large (20 MB maximum).',
   'Esse extrato é mais antigo do que o que já está no portal. Para usar o antigo, apague os dados da Revolut antes.': 'This statement is older than the one already in the portal. To use it, delete the Revolut data first.', 'Esse PDF está protegido por senha.': 'This PDF is password protected.', 'Não consegui abrir esse PDF.': 'Could not open this PDF.', 'Não reconheci esse PDF. Exporte da Revolut o "Account Statement" de ações, em inglês.': 'PDF not recognised. Export the stocks "Account statement" from Revolut, in English.',

@@ -16,11 +16,11 @@ test('grava total e classes; no mesmo dia substitui; fica em ordem de data', () 
 test('não grava total incompleto nem carteira vazia', () => {
   assert.throws(() => tirarFoto(carteira({ fontes: { bitcoin: [{ rotulo: 'Conta A', saldo: null }] } })), /Conta A/);
   assert.throws(() => tirarFoto(carteira({ posicoes: [{ ativo: 'VICI', valorBRL: null }] })), /VICI/);
-  assert.throws(() => tirarFoto(carteira({ posicoes: [] })), /nada na carteira/);
+  assert.throws(() => tirarFoto(carteira({ posicoes: [] })), /nada no portal/);
 });
 test('pelo portal: grava, lista e apaga', async () => {
   const portal = criarPortal();
-  await assert.rejects(portal('POST', 'evolucao'), /nada na carteira/);
+  await assert.rejects(portal('POST', 'evolucao'), /nada no portal/);
   await portal('POST', 'bens', JSON.stringify({ tipo: 'imovel', nome: 'Casa', valor: 1000 }));
   assert.deepEqual(await portal('POST', 'evolucao'), { data: diaLocal(), substituiu: false });
   assert.equal((await portal('POST', 'evolucao')).substituiu, true);

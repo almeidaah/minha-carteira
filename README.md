@@ -1,4 +1,4 @@
-# Minha Carteira
+# Meu Patrimônio
 
 Um painel pessoal que junta Bitcoin, B3, Revolut, imóveis, veículos e reservas em um só total, em reais.
 
@@ -6,10 +6,10 @@ Não há cadastro nem banco de dados. A página abre sempre em branco e só most
 
 ## O que ele faz
 
-- **Total em reais**, com o câmbio do dia, e a parte de cada classe na carteira.
+- **Total em reais**, com o câmbio do dia, e a parte de cada classe no patrimônio.
 - **Posição**: lista de todos os ativos, que você pode ordenar.
 - **Evolução**: você grava o patrimônio quando quiser e vê o gráfico ao longo do tempo.
-- **Ocultar valores**: o botão do olho desfoca todos os números da carteira.
+- **Ocultar valores**: o botão do olho desfoca todos os números do patrimônio.
 - **Dicas**: o botão **?** de cada cartão explica como importar.
 - **Português e inglês**: o botão **PT | EN**, no topo, troca o idioma na hora, sem perder o que está aberto. O mesmo `.money` funciona nos dois.
 
@@ -38,7 +38,8 @@ Nada é salvo sozinho: se fechar a aba sem salvar, as alterações se perdem. O 
 |---|---|
 | Endereços das contas de Bitcoin, calculados no navegador | mempool.space e, se ele recusar ou demorar, blockstream.info |
 | Códigos de ações e fundos, e datas para conferir preços | Yahoo Finance, passando por `/api/consulta` |
-| Pedido do preço do Bitcoin, com o horário de cada recebimento | Coinbase |
+| Pedido do preço atual do Bitcoin | Coinbase e, se ela falhar ou demorar, mempool.space e Yahoo Finance |
+| Horário de cada recebimento, para o preço médio | Coinbase e, se ela falhar, Yahoo Finance (só o dia) |
 | Pedido do câmbio, se o Yahoo falhar | AwesomeAPI |
 
 A chave pública do Bitcoin, o arquivo `.money`, a senha, o Excel da B3, o PDF da Revolut, as quantidades e os valores nunca são enviados. `/api/consulta` só repassa a pergunta: não guarda nem registra nada. O projeto não usa nenhuma chave de API.

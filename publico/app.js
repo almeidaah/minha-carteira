@@ -105,7 +105,7 @@ function desenharPizza(posicoes) {
   const total = fatias.reduce((t, f) => t + f.valor, 0);
   $('pizza').hidden = !total;
   if (!total) return;
-  const svg = el('svg', { viewBox: '-110 -110 220 220', role: 'group', 'aria-label': t('Divisão da carteira por classe') });
+  const svg = el('svg', { viewBox: '-110 -110 220 220', role: 'group', 'aria-label': t('Divisão do patrimônio por classe') });
   const ponto = (a, r) => `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`;
   if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), dicaDe(fatias[0])));
   let a = 0;
@@ -141,7 +141,7 @@ function desenharPosicoes(c) {
     { titulo: t('Classe'), ordem: 'classe', valor: (p) => t(p.classe) },
     { titulo: t('Preço hoje'), n: 1, valor: precoHoje },
     { titulo: t('Valor hoje'), n: 1, ordem: 'valor', valor: (p) => (convertido(p.valorBRL, origem(p)) ? [exibir(p.valorBRL, origem(p)), el('small', {}, dinheiro(p.valorBRL))] : dinheiro(p.valorBRL)) },
-    { titulo: t('% da carteira'), n: 1, ordem: 'parte', valor: (p) => (p.valorBRL === null || !c.total ? '—' : pct(p.valorBRL / c.total)) },
+    { titulo: t('% do patrimônio'), n: 1, ordem: 'parte', valor: (p) => (p.valorBRL === null || !c.total ? '—' : pct(p.valorBRL / c.total)) },
   ], ordenar(c.posicoes)) : vazio(t('Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.')));
 }
 
