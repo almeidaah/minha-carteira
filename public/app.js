@@ -90,23 +90,36 @@ function ordenar(posicoes) {
   return [...posicoes].sort((a, b) => (ordem.inverso ? -f(a, b) : f(a, b)) || porValor(a, b));
 }
 
-function tabela(colunas, linhas) {
+function tabela(colunas, linhas, estiloDa = () => '') {
   return el('table', {},
     el('thead', {}, el('tr', {}, ...colunas.map(cabecalho))),
-    el('tbody', {}, ...linhas.map((l) => el('tr', {}, ...colunas.map((c) => el('td', { class: c.n ? 'n' : '' }, ...[c.valor(l)].flat()))))));
+    el('tbody', {}, ...linhas.map((l) => el('tr', { class: estiloDa(l) }, ...colunas.map((c) => el('td', { class: c.n ? 'n' : '' }, ...[c.valor(l)].flat()))))));
 }
 
-function desenharPizza(posicoes) {
+// Categorias desligadas na lista ao lado da pizza: saem da pizza, das porcentagens e da tabela. O total do topo, a Evolução e o .money não mudam.
+const desligadas = new Set();
+function alternar(classe, foco) {
+  if (!classe) desligadas.clear(); else if (!desligadas.delete(classe)) desligadas.add(classe);
+  desenharPosicoes(carteira);
+  $(foco)?.focus();
+}
+function somarGrupos(posicoes) {
   const somas = new Map();
   for (const p of posicoes) if (p.valorBRL > 0) somas.set(grupo(p.classe), (somas.get(grupo(p.classe)) ?? 0) + p.valorBRL);
-  const fatias = ORDEM.filter((c) => somas.has(c)).map((c) => ({ classe: c, fonte: c === 'Ações Revolut' ? 'Revolut' : c, cor: ORDEM.indexOf(c) + 1, valor: somas.get(c) }));
-  for (const f of fatias) f.nota = f.classe === 'Reservas' ? originalDasReservas(posicoes) : original(f.valor, f.fonte);
+  return somas;
+}
+
+function desenharPizza(posicoes, somas) {
+  const todas = ORDEM.filter((c) => somas.has(c)).map((c) => ({ classe: c, fonte: c === 'Ações Revolut' ? 'Revolut' : c, cor: ORDEM.indexOf(c) + 1, valor: somas.get(c) }));
+  for (const f of todas) f.nota = f.classe === 'Reservas' ? originalDasReservas(posicoes) : original(f.valor, f.fonte);
   const dicaDe = (f) => `${t(f.classe)}: ${[dinheiro(f.valor), f.nota].filter(Boolean).join(' ')} · ${pct(f.valor / total)}`;
-  const total = fatias.reduce((t, f) => t + f.valor, 0);
-  $('pizza').hidden = !total;
-  if (!total) return;
+  const ligada = (f) => !desligadas.has(f.classe), fatias = todas.filter(ligada), somar = (lista) => lista.reduce((t, f) => t + f.valor, 0);
+  const total = somar(fatias), filtrando = fatias.length < todas.length;
+  $('pizza').hidden = !todas.length;
+  if (!todas.length) return;
   const svg = el('svg', { viewBox: '-110 -110 220 220', role: 'group', 'aria-label': t('Divisão do patrimônio por classe') });
   const ponto = (a, r) => `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`;
+  if (!fatias.length) svg.append(el('circle', { class: 'sem-fatia', r: 103 }));
   if (fatias.length === 1) svg.append(comDica(el('circle', { class: `fatia f${fatias[0].cor}`, r: 104 }), dicaDe(fatias[0])));
   let a = 0;
   for (const f of fatias.length > 1 ? fatias : []) {
@@ -115,11 +128,12 @@ function desenharPizza(posicoes) {
     a = b;
   }
   const legenda = tabela([
-    { titulo: t('Classe'), valor: (f) => [el('span', { class: `k f${f.cor}` }), t(f.classe)] },
+    { titulo: t('Classe'), valor: (f) => (todas.length === 1 ? [el('span', { class: `k f${f.cor}` }), t(f.classe)] : el('button', { class: 'categoria', type: 'button', id: `categoria-${f.cor}`, 'aria-pressed': ligada(f), title: ligada(f) ? t('Tirar do gráfico e da lista') : t('Voltar ao gráfico e à lista'), onclick: () => alternar(f.classe, `categoria-${f.cor}`) }, el('span', { class: `k f${f.cor}` }), el('span', { class: 'nome' }, t(f.classe)))) },
     { titulo: t('Valor'), n: 1, valor: (f) => [dinheiro(f.valor), f.nota ? el('small', {}, f.nota) : null].filter(Boolean) },
-    { titulo: t('Parte'), n: 1, valor: (f) => pct(f.valor / total) },
-  ], [...fatias].sort((x, y) => y.valor - x.valor));
-  $('pizza').replaceChildren(svg, legenda);
+    { titulo: t('Parte'), n: 1, valor: (f) => (ligada(f) ? pct(f.valor / total) : '—') },
+  ], [...todas].sort((x, y) => y.valor - x.valor), (f) => (ligada(f) ? '' : 'desligada'));
+  const estado = filtrando ? [t`Mostrando ${dinheiro(total)} de ${dinheiro(somar(todas))}.`, ' ', el('button', { class: 'link', type: 'button', onclick: () => alternar(null, `categoria-${todas[0].cor}`) }, t('Mostrar tudo'))] : [t('Clique em uma categoria para tirar ou voltar.')];
+  $('pizza').replaceChildren(svg, el('div', { class: 'legenda' }, legenda, todas.length > 1 ? el('p', { class: 'suave' }, ...estado) : null));
 }
 
 // Preço na moeda da fonte; embaixo, o preço original e o do extrato, quando houver.
@@ -135,14 +149,18 @@ const vazio = (texto) => el('p', { class: 'vazio' }, texto);
 // Vencimentos e datas de imóveis, veículos e reservas são texto do portal; o resto é nome próprio e não muda.
 const nomeDe = (p) => (['B3', 'Imóveis', 'Veículos', 'Reservas'].includes(p.fonte) ? traduzir(p.nome) : p.nome);
 function desenharPosicoes(c) {
-  desenharPizza(c.posicoes);
-  $('tabela-posicao').replaceChildren(c.posicoes.length ? tabela([
+  // Só filtra a categoria que está na lista ao lado da pizza, para sempre dar para ligar de novo.
+  const somas = somarGrupos(c.posicoes), some = (p) => desligadas.has(grupo(p.classe)) && somas.has(grupo(p.classe));
+  const posicoes = c.posicoes.filter((p) => !some(p)), filtrando = posicoes.length < c.posicoes.length;
+  const base = filtrando ? posicoes.reduce((t, p) => t + (p.valorBRL ?? 0), 0) : c.total;
+  desenharPizza(c.posicoes, somas);
+  $('tabela-posicao').replaceChildren(filtrando && !posicoes.length ? vazio(t('Todas as categorias estão desligadas.')) : posicoes.length ? tabela([
     { titulo: t('Ativo'), ordem: 'ativo', valor: (p) => [icone(p.classe), p.ativo, p.nome ? el('small', { title: nomeDe(p) }, nomeDe(p)) : null].filter(Boolean) },
     { titulo: t('Classe'), ordem: 'classe', valor: (p) => t(p.classe) },
     { titulo: t('Preço hoje'), n: 1, valor: precoHoje },
     { titulo: t('Valor hoje'), n: 1, ordem: 'valor', valor: (p) => (convertido(p.valorBRL, origem(p)) ? [exibir(p.valorBRL, origem(p)), el('small', {}, dinheiro(p.valorBRL))] : dinheiro(p.valorBRL)) },
-    { titulo: t('% do patrimônio'), n: 1, ordem: 'parte', valor: (p) => (p.valorBRL === null || !c.total ? '—' : pct(p.valorBRL / c.total)) },
-  ], ordenar(c.posicoes)) : vazio(t('Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.')));
+    { titulo: filtrando ? t('% do que aparece') : t('% do patrimônio'), n: 1, ordem: 'parte', valor: (p) => (p.valorBRL === null || !base ? '—' : pct(p.valorBRL / base)) },
+  ], ordenar(posicoes)) : vazio(t('Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.')));
 }
 
 // Escolhe marcas redondas que cercam os valores, sem obrigar o eixo a começar em zero.

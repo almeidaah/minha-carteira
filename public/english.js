@@ -24,7 +24,10 @@ export const TELA = {
   'Imóveis em real e veículos em euro, com o valor que você informar.': 'Real estate in reais and vehicles in euros, at the value you enter.', 'Adicionar bem': 'Add asset', 'Novo bem': 'New asset',
   // Posição
   'Telas': 'Views', 'Posição': 'Holdings', 'Evolução': 'History', 'Divisão do patrimônio por classe': 'Net worth split by class',
-  'Ativo': 'Asset', 'Classe': 'Class', 'Valor': 'Value', 'Parte': 'Share', 'Preço hoje': 'Price today', 'Valor hoje': 'Value today', '% do patrimônio': '% of net worth', 'no extrato: {0}': 'on statement: {0}',
+  'Ativo': 'Asset', 'Classe': 'Class', 'Valor': 'Value', 'Parte': 'Share', 'Preço hoje': 'Price today', 'Valor hoje': 'Value today', '% do patrimônio': '% of net worth', '% do que aparece': '% of what is shown',
+  'Clique em uma categoria para tirar ou voltar.': 'Click a class to remove it or bring it back.', 'Tirar do gráfico e da lista': 'Remove from the chart and the list', 'Voltar ao gráfico e à lista': 'Bring back to the chart and the list',
+  'Mostrando {0} de {1}.': 'Showing {0} of {1}.', 'Mostrar tudo': 'Show all', 'Todas as categorias estão desligadas.': 'All classes are turned off.',
+  'no extrato: {0}': 'on statement: {0}',
   'Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.': 'No holdings yet. Open your .money file or start with one of the buttons above.',
   'Ações Revolut': 'Revolut stocks', 'Bitcoin': 'Bitcoin', 'Ações B3': 'B3 stocks', 'FIIs e fundos': 'REITs and funds', 'ETFs B3': 'B3 ETFs', 'Renda fixa': 'Fixed income', 'Tesouro Direto': 'Tesouro Direto', 'Imóveis': 'Real estate', 'Veículos': 'Vehicles', 'Reservas': 'Cash reserves', 'Outros': 'Other',
   // Evolução
