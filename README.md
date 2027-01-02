@@ -1,72 +1,72 @@
-# Meu Patrimônio
+# Meu Patrimônio (My Net Worth)
 
-Um painel pessoal que junta Bitcoin, B3, Revolut, imóveis, veículos e reservas em um só total, em reais.
+A personal dashboard that brings Bitcoin, B3 (the Brazilian stock exchange), Revolut, real estate, vehicles and cash reserves into a single total, in Brazilian reais.
 
-Não há cadastro nem banco de dados. A página abre sempre em branco e só mostra algo depois que você importa os seus dados ou abre o seu arquivo `.money`.
+There is no sign-up and no database. The page always opens empty and only shows something after you import your data or open your `.money` file.
 
-## O que ele faz
+## What it does
 
-- **Total em reais**, com o câmbio do dia, e a parte de cada classe no patrimônio.
-- **Posição**: lista de todos os ativos, que você pode ordenar.
-- **Evolução**: você grava o patrimônio quando quiser e vê o gráfico ao longo do tempo.
-- **Ocultar valores**: o botão do olho desfoca todos os números do patrimônio.
-- **Dicas**: o botão **?** de cada cartão explica como importar.
-- **Total em real, euro ou dólar**: o botão **R$ | € | US$**, ao lado de "Meu patrimônio", mostra o total na moeda escolhida, pela cotação do dia. Cartões, gráfico, tabela e Evolução não mudam. O navegador lembra a última escolha.
-- **Português e inglês**: o botão **PT | EN**, no topo, troca o idioma na hora, sem perder o que está aberto. O mesmo `.money` funciona nos dois.
+- **Total in reais**, at the day's exchange rate, and each class's share of your net worth.
+- **Holdings**: a list of all your assets, which you can sort.
+- **History**: record your net worth whenever you want and see the chart over time.
+- **Hide amounts**: the eye button blurs every net worth figure.
+- **Tips**: the **?** button on each card explains how to import.
+- **Total in reais, euros or dollars**: the **R$ | € | US$** button, next to "My net worth", shows the total in the currency you choose, at the day's rate. Cards, chart, table and History do not change. The browser remembers your last choice.
+- **Portuguese and English**: the **PT | EN** button, at the top, switches the language instantly without losing what is open. The same `.money` file works in both.
 
-## De onde vêm os dados
+## Where the data comes from
 
-| Fonte | Como importar | Atualização |
+| Source | How to import | Updates |
 |---|---|---|
-| Bitcoin | chave pública (xpub, ypub ou zpub), uma ou mais contas | saldo e preço automáticos |
-| B3 | Excel de Posição da Área do Investidor | bolsa com preço do dia; renda fixa e Tesouro com o valor do arquivo |
-| Revolut | PDF "Account statement" de ações, em inglês | preço do dia |
-| Imóveis e veículos | valor informado por você (imóvel em real, veículo em euro) | manual |
-| Reservas | quantia informada por você, em real, euro ou dólar | câmbio automático |
+| Bitcoin | public key (xpub, ypub or zpub), one or more accounts | automatic balance and price |
+| B3 | Position (Posição) Excel file from the B3 Investor Area | stocks and funds at the day's price; fixed income and Tesouro at the value in the file |
+| Revolut | stocks "Account statement" PDF, in English | the day's price |
+| Real estate and vehicles | value you enter (real estate in reais, vehicles in euros) | manual |
+| Cash reserves | amount you enter, in reais, euros or dollars | automatic exchange rate |
 
-## Como usar
+## How to use it
 
-1. Clique em **Abrir** e escolha o seu `.money`. Na primeira vez, comece pelos cartões.
-2. Importe ou altere o que quiser.
-3. Clique em **Salvar**. O navegador baixa um novo `.money`, e você guarda onde preferir.
-4. Clique em **Limpar** para tirar tudo da tela. O arquivo no seu computador não muda.
+1. Click **Open** and choose your `.money` file. The first time, start with the cards.
+2. Import or change whatever you want.
+3. Click **Save**. The browser downloads a new `.money` file, and you keep it wherever you like.
+4. Click **Clear** to remove everything from the screen. The file on your computer does not change.
 
-Nada é salvo sozinho: se fechar a aba sem salvar, as alterações se perdem. O `.money` é cifrado com a sua senha (scrypt e AES-256-GCM). Sem ela, não há como abrir o arquivo nem recuperá-lo.
+Nothing is saved by itself: if you close the tab without saving, your changes are lost. The `.money` file is encrypted with your password (scrypt and AES-256-GCM). Without the password, the file cannot be opened or recovered.
 
-## O que sai do navegador
+## What leaves the browser
 
-| O quê | Para onde |
+| What | Where to |
 |---|---|
-| Endereços das contas de Bitcoin, calculados no navegador | mempool.space e, se ele recusar ou demorar, blockstream.info |
-| Códigos de ações e fundos, e datas para conferir preços | Yahoo Finance, passando por `/api/consulta` |
-| Pedido do preço atual do Bitcoin | Coinbase e, se ela falhar ou demorar, mempool.space e Yahoo Finance |
-| Horário de cada recebimento, para o preço médio | Coinbase e, se ela falhar, Yahoo Finance (só o dia) |
-| Pedido do câmbio, se o Yahoo falhar | AwesomeAPI |
+| Bitcoin account addresses, derived in the browser | mempool.space and, if it refuses or is slow, blockstream.info |
+| Stock and fund tickers, and dates to check prices | Yahoo Finance, through `/api/consulta` |
+| Request for the current Bitcoin price | Coinbase and, if it fails or is slow, mempool.space and Yahoo Finance |
+| Time of each Bitcoin receipt, for the average price | Coinbase and, if it fails, Yahoo Finance (day only) |
+| Exchange rate request, if Yahoo fails | AwesomeAPI |
 
-A chave pública do Bitcoin, o arquivo `.money`, a senha, o Excel da B3, o PDF da Revolut, as quantidades e os valores nunca são enviados. `/api/consulta` só repassa a pergunta: não guarda nem registra nada. O projeto não usa nenhuma chave de API.
+Your Bitcoin public key, the `.money` file, the password, the B3 Excel file, the Revolut PDF, quantities and amounts are never sent. `/api/consulta` only forwards the question: it does not store or log anything. The project does not use any API keys.
 
-## Rodar no computador
+## Run it locally
 
-Precisa do Node 22 ou mais novo.
+Requires Node 22 or newer.
 
 ```
 npm install
 npm start
 ```
 
-Depois, abra http://localhost:4190. Para rodar os testes, use `npm test`.
+Then open http://localhost:4190. To run the tests, use `npm test`.
 
-## Publicar na Vercel
+## Deploy to Vercel
 
-Importe o repositório e clique em Deploy, sem mudar nenhuma opção: o `vercel.json` já traz tudo.
+Import the repository and click Deploy without changing any option: `vercel.json` already has everything.
 
-## Organização do código
+## Code layout
 
-| Pasta | O que tem |
+| Folder | What is in it |
 |---|---|
-| `publico/` | a página: HTML, estilo e tela |
-| `lib/` | leitura dos arquivos, cálculos, cotações e o formato `.money` |
-| `api/` | a única função que roda no servidor, a `/api/consulta` |
-| `testes/` | testes automáticos, só com dados inventados |
+| `publico/` | the page: HTML, styles and UI |
+| `lib/` | file readers, calculations, quotes and the `.money` format |
+| `api/` | the only function that runs on the server, `/api/consulta` |
+| `testes/` | automated tests, using made-up data only |
 
-As chaves públicas que aparecem nos testes são exemplos das especificações do Bitcoin (BIP84 e BIP86).
+The public keys that appear in the tests are examples from the Bitcoin specifications (BIP84 and BIP86).
