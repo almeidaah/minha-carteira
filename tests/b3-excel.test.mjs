@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lerPosicao } from '../lib/b3-posicao-excel.mjs';
-import { montar, proventosB3 } from '../lib/carteira.mjs';
+import { lerPosicao } from '../lib/b3-position-excel.mjs';
+import { montar, proventosB3 } from '../lib/portfolio.mjs';
 
 const ACOES = 'Produto;Instituição;Conta;Código de Negociação;CNPJ da Empresa;Quantidade;Preço de Fechamento;Valor Atualizado';
 const FIXA = 'Produto;Instituição;Emissor;Código;Indexador;Vencimento;Quantidade;Valor Atualizado MTM;Valor Atualizado CURVA;Valor Atualizado FECHAMENTO';

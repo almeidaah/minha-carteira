@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consultar } from '../lib/consulta.mjs';
+import { consultar } from '../lib/query.mjs';
 
 const YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/PETR4.SA?range=1d&interval=1d';
-const pedir = (url, cabecalhos = {}, buscar = async () => new Response('{"ok":1}')) => consultar(new Request('https://site.exemplo/api/consulta', {
+const pedir = (url, cabecalhos = {}, buscar = async () => new Response('{"ok":1}')) => consultar(new Request('https://site.exemplo/api/query', {
   method: 'POST', body: JSON.stringify({ url }), headers: { origin: 'https://site.exemplo', host: 'site.exemplo', 'x-carteira': '1', ...cabecalhos } }), buscar);
 
 test('repassa só as perguntas do portal, sem guardar a resposta', async () => {

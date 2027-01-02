@@ -38,12 +38,12 @@ Nothing is saved by itself: if you close the tab without saving, your changes ar
 | What | Where to |
 |---|---|
 | Bitcoin account addresses, derived in the browser | mempool.space and, if it refuses or is slow, blockstream.info |
-| Stock and fund tickers, and dates to check prices | Yahoo Finance, through `/api/consulta` |
+| Stock and fund tickers, and dates to check prices | Yahoo Finance, through `/api/query` |
 | Request for the current Bitcoin price | Coinbase and, if it fails or is slow, mempool.space and Yahoo Finance |
 | Time of each Bitcoin receipt, for the average price | Coinbase and, if it fails, Yahoo Finance (day only) |
 | Exchange rate request, if Yahoo fails | AwesomeAPI |
 
-Your Bitcoin public key, the `.money` file, the password, the B3 Excel file, the Revolut PDF, quantities and amounts are never sent. `/api/consulta` only forwards the question: it does not store or log anything. The project does not use any API keys.
+Your Bitcoin public key, the `.money` file, the password, the B3 Excel file, the Revolut PDF, quantities and amounts are never sent. `/api/query` only forwards the question: it does not store or log anything. The project does not use any API keys.
 
 ## Run it locally
 
@@ -64,9 +64,9 @@ Import the repository and click Deploy without changing any option: `vercel.json
 
 | Folder | What is in it |
 |---|---|
-| `publico/` | the page: HTML, styles and UI |
+| `public/` | the page: HTML, styles and UI |
 | `lib/` | file readers, calculations, quotes and the `.money` format |
-| `api/` | the only function that runs on the server, `/api/consulta` |
-| `testes/` | automated tests, using made-up data only |
+| `api/` | the only function that runs on the server, `/api/query` |
+| `tests/` | automated tests, using made-up data only |
 
 The public keys that appear in the tests are examples from the Bitcoin specifications (BIP84 and BIP86).

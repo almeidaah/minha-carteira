@@ -1,5 +1,5 @@
-// Idioma da tela. O português é o texto original; o inglês vem de ingles.js. Os dados e o .money não mudam com o idioma.
-import { MENSAGENS, TELA } from './ingles.js';
+// Idioma da tela. O português é o texto original; o inglês vem de english.js. Os dados e o .money não mudam com o idioma.
+import { MENSAGENS, TELA } from './english.js';
 
 let idioma = 'pt';
 export const idiomaAtual = () => idioma;

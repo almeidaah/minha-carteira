@@ -7,9 +7,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node construir.mjs",
-    "start": "node construir.mjs && node servidor.mjs",
-    "test": "node --test testes/*.test.mjs"
+    "build": "node build.mjs",
+    "start": "node build.mjs && node server.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.1",

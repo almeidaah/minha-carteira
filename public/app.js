@@ -1,6 +1,6 @@
-import { moedaDoBem } from '../lib/bens.mjs';
+import { moedaDoBem } from '../lib/assets.mjs';
 import { criarPortal } from '../lib/portal.mjs';
-import { idiomaAtual, lerValor, local, mudarIdioma, t, traduzir } from './idioma.js';
+import { idiomaAtual, lerValor, local, mudarIdioma, t, traduzir } from './language.js';
 
 const $ = (id) => document.getElementById(id);
 // Uma cor fixa por classe. Na pizza, Tesouro entra em renda fixa, para não criar mais cores; "Outros" é cinza.

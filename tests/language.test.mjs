@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { lerValor, mudarIdioma, t, traduzir } from '../publico/idioma.js';
-import { MENSAGENS, TELA } from '../publico/ingles.js';
+import { lerValor, mudarIdioma, t, traduzir } from '../public/language.js';
+import { MENSAGENS, TELA } from '../public/english.js';
 
 const ler = (arquivo) => readFileSync(new URL(`../${arquivo}`, import.meta.url), 'utf8');
 // Troca cada ${…} por {0}, {1}…, contando as chaves, porque pode haver um modelo dentro do outro.
@@ -20,7 +20,7 @@ const modelos = (fonte, antes) => [...fonte.matchAll(antes)].map((m) => modelo(f
 const faltam = (chaves, dicionario) => [...new Set(chaves)].filter((k) => !Object.hasOwn(dicionario, k));
 
 test('todo texto fixo da página tem tradução', () => {
-  const pagina = ler('publico/index.html'), corpo = pagina.slice(pagina.indexOf('<body')).replace(/<div class="idioma".*?<\/div>/s, ''), marcado = /<(\w+)[^>]* data-t[^>]*>(.*?)<\/\1>/gs;
+  const pagina = ler('public/index.html'), corpo = pagina.slice(pagina.indexOf('<body')).replace(/<div class="idioma".*?<\/div>/s, ''), marcado = /<(\w+)[^>]* data-t[^>]*>(.*?)<\/\1>/gs;
   const chaves = [pagina.match(/<title>(.*?)</)[1], ...[...corpo.matchAll(marcado)].map((m) => m[2]), ...[...corpo.matchAll(/ (?:aria-label|title|placeholder)="([^"]+)"/g)].map((m) => m[1])];
   assert.ok(chaves.length > 80);
   assert.deepEqual(faltam(chaves, TELA), []);
@@ -28,7 +28,7 @@ test('todo texto fixo da página tem tradução', () => {
   assert.deepEqual([...new Set(soltos)], ['US$', 'Bitcoin', 'Revolut', '__VERSAO__', 'GitHub']);
 });
 test('todo texto montado pela página tem tradução', () => {
-  const fonte = ler('publico/app.js');
+  const fonte = ler('public/app.js');
   const chaves = [...[...fonte.matchAll(/\bt\('([^']+)'\)/g)].map((m) => m[1]), ...modelos(fonte, /\bt`/g), ...fonte.match(/const ORDEM = \[(.*?)\]/)[1].match(/[^',[\]]{2,}/g), 'Tesouro Direto'];
   assert.ok(chaves.length > 100);
   assert.deepEqual(faltam(chaves, TELA), []);

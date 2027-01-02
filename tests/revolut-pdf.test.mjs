@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lerExtratoPdf, lerPosicoes } from '../lib/revolut-pdf.mjs';
-import { montar } from '../lib/carteira.mjs';
+import { montar } from '../lib/portfolio.mjs';
 
 const extrato = (total = 'US$2,500.50') => ['Period 01 Nov 2026 - 30 Nov 2026', `Positions Value US$1 ${total}`, 'USD Portfolio breakdown', 'Symbol Company ISIN Quantity Price Value % of Portfolio',
   'AAPL Apple US0378331005 10.5 US$200 US$2,100 84%', 'BRK.B Berkshire Hathaway (Class B) US0846707026 1 US$400.50 US$400.50 16%', `Positions Value ${total} 100%`, 'Cash value -US$0.06 0%', 'USD Transactions',

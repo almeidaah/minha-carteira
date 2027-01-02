@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { consultar } from './lib/consulta.mjs';
+import { consultar } from './lib/query.mjs';
 
 const RAIZ = import.meta.dirname, PORTA = Number(process.env.PORT) || 4190;
 const TIPOS = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', txt: 'text/plain', xml: 'application/xml' };
@@ -13,7 +13,7 @@ createServer(async (req, res) => {
   // Recusa outros nomes de host, para um site qualquer não alcançar o portal pelo seu navegador.
   if (![`localhost:${PORTA}`, `127.0.0.1:${PORTA}`].includes(req.headers.host)) { res.writeHead(403).end(); return; }
   const url = new URL(req.url, `http://${req.headers.host}`);
-  if (req.method === 'POST' && url.pathname === '/api/consulta') {
+  if (req.method === 'POST' && url.pathname === '/api/query') {
     const r = await consultar(new Request(url, { method: 'POST', headers: req.headers, body: req, duplex: 'half' }));
     res.writeHead(r.status, Object.fromEntries(r.headers)).end(await r.text());
     return;

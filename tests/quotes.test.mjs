@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cotarExterior } from '../lib/cotacoes.mjs';
+import { cotarExterior } from '../lib/quotes.mjs';
 
 // ALV é a Allianz na Alemanha (EUR) e a Autoliv nos EUA (USD).
 const PRECOS = { 'ALV.DE': [300, 350, 'EUR'], ALV: [100, 120, 'USD'], AAPL: [200, 300, 'USD'], 'USDEUR=X': [0.9, 0.8, 'EUR'] };

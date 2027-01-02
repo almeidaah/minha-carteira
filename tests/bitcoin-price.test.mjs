@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { precoBitcoin } from '../lib/cotacoes.mjs';
-import { montar } from '../lib/carteira.mjs';
+import { precoBitcoin } from '../lib/quotes.mjs';
+import { montar } from '../lib/portfolio.mjs';
 
 const BOAS = {
   'api.coinbase.com': { data: { amount: '100' } },

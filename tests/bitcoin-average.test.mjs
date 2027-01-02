@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcularMedio, precosQueFaltam } from '../lib/bitcoin-medio.mjs';
+import { calcularMedio, precosQueFaltam } from '../lib/bitcoin-average.mjs';
 
 const t = (id, dia, btc) => ({ id, data: `2025-01-${dia}T10:20:00.000Z`, btc });
 const conta = (saldo, ...transacoes) => ({ dados: { saldo, transacoes } });
