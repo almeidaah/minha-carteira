@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarPortal } from '../lib/portal.mjs';
-import { diaLocal, guardarFoto, resumir, tirarFoto } from '../lib/evolucao.mjs';
+import { diaLocal, guardarFoto, resumir, tirarFoto } from '../lib/history.mjs';
 
 const carteira = (extra = {}) => ({ total: 30, dolar: 5, euro: 6, avisos: [], fontes: { bitcoin: [] }, posicoes: [
   { classe: 'Imóveis', ativo: '=Casa', nome: '', quantidade: 1, preco: null, moeda: 'BRL', valorBRL: 20 }, { classe: 'Bitcoin', ativo: 'BTC', nome: 'T', quantidade: 0.1, preco: 20, moeda: 'USD', valorBRL: 10 }], ...extra });

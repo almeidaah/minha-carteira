@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cotarB3 } from '../lib/cotacoes.mjs';
+import { cotarB3 } from '../lib/quotes.mjs';
 
 const resposta = (preco) => ({ ok: true, json: async () => ({ chart: { result: [{ meta: { regularMarketPrice: preco, currency: 'BRL', regularMarketTime: 1 } }] } }) });
 

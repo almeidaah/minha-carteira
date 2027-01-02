@@ -7,11 +7,11 @@ const dominio = process.env.VERCEL_PROJECT_PRODUCTION_URL, site = dominio ? `htt
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist');
-await build({ entryPoints: ['publico/app.js'], outdir: 'dist', bundle: true, splitting: true, minify: true, format: 'esm', target: 'es2022', chunkNames: 'parte-[hash]', legalComments: 'linked', logLevel: 'warning' });
+await build({ entryPoints: ['public/app.js'], outdir: 'dist', bundle: true, splitting: true, minify: true, format: 'esm', target: 'es2022', chunkNames: 'chunk-[hash]', legalComments: 'linked', logLevel: 'warning' });
 for (const nome of ['index.html', 'robots.txt', 'sitemap.xml']) {
-  const texto = await readFile(`publico/${nome}`, 'utf8');
+  const texto = await readFile(`public/${nome}`, 'utf8');
   await writeFile(`dist/${nome}`, texto.replaceAll('__SITE__', site).replaceAll('__VERSAO__', version));
 }
-await cp('publico/estilo.css', 'dist/estilo.css');
+await cp('public/style.css', 'dist/style.css');
 await cp('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'dist/pdf.worker.mjs');
 console.log(`Versão ${version} pronta em dist, para ${site}`);

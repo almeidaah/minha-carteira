@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validarBem } from '../lib/bens.mjs';
-import { montar } from '../lib/carteira.mjs';
+import { validarBem } from '../lib/assets.mjs';
+import { montar } from '../lib/portfolio.mjs';
 
 test('imóvel soma em real e veículo é convertido de euro', async () => {
   const bens = [validarBem({ tipo: 'imovel', nome: ' Casa ', valor: 500000 }), validarBem({ tipo: 'veiculo', nome: 'Carro', valor: 20000 })];

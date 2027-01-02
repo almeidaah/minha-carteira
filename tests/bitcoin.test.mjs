@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { consultarConta } from '../lib/bitcoin.mjs';
-import { ramosDe } from '../lib/enderecos.mjs';
+import { ramosDe } from '../lib/addresses.mjs';
 
 // Exemplos públicos das especificações BIP84 e BIP86.
 const ZPUB = 'zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs';

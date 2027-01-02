@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node construir.mjs",
+  "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
-  "functions": { "api/consulta.js": { "maxDuration": 30 } },
+  "functions": { "api/query.js": { "maxDuration": 30 } },
   "headers": [
     {
       "source": "/(.*)",

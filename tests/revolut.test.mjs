@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calcularPosicoes, juntar, lerExtrato } from '../lib/revolut.mjs';
-import { numero } from '../lib/planilha.mjs';
+import { numero } from '../lib/spreadsheet.mjs';
 
 const CAB = 'Date,Ticker,Type,Quantity,Price per share,Total Amount,Currency,FX Rate\n';
 const ler = (corpo) => lerExtrato(Buffer.from(CAB + corpo));
