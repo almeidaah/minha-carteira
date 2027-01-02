@@ -8,6 +8,7 @@ There is no sign-up and no database. The page always opens empty and only shows 
 
 - **Total in reais**, at the day's exchange rate, and each class's share of your net worth.
 - **Holdings**: a list of all your assets, which you can sort.
+- **Turn classes on and off**: click a class next to the pie chart to remove it from the chart and from Holdings. The percentages are recalculated for what is left. The total at the top, History and your `.money` file do not change.
 - **History**: record your net worth whenever you want and see the chart over time.
 - **Hide amounts**: the eye button blurs every net worth figure.
 - **Tips**: the **?** button on each card explains how to import.

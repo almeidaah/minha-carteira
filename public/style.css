@@ -73,7 +73,16 @@ nav button[aria-selected=true] { color: var(--tinta); border-color: var(--acao);
 nav button:focus-visible { outline-offset: -2px; }
 .pizza { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; background: var(--sup); border: 1px solid var(--grade); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
 .pizza svg { width: 220px; height: 220px; flex: none; margin: 0 auto; }
-.pizza table { flex: 1 1 320px; width: auto; }
+.legenda { flex: 1 1 320px; min-width: 0; }
+.legenda p { margin-top: 12px; }
+.legenda td.n small { white-space: normal; }
+button.categoria { display: flex; align-items: center; min-height: 32px; margin: -4px 0; padding: 0 8px 0 0; border: 0; border-radius: 4px; background: none; color: inherit; font-weight: 400; text-align: left; }
+button.categoria:hover { opacity: 1; }
+button.categoria:hover .nome { text-decoration: underline; }
+.desligada td { color: var(--tinta2); }
+.desligada .nome, .desligada button.categoria:hover .nome { text-decoration: line-through; }
+.desligada .k { fill: none; background: none; border: 1px solid var(--eixo); }
+.sem-fatia { fill: none; stroke: var(--grade); stroke-width: 2; }
 .fatia { stroke: var(--sup); stroke-width: 2; }
 .fatia:hover, .fatia:focus { opacity: .8; outline: none; }
 .fatia:focus-visible { stroke: var(--tinta); stroke-width: 2; }
