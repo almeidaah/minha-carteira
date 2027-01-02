@@ -26,6 +26,8 @@ export const TELA = {
   'Telas': 'Views', 'Posição': 'Holdings', 'Evolução': 'History', 'Divisão do patrimônio por classe': 'Net worth split by class',
   'Ativo': 'Asset', 'Classe': 'Class', 'Valor': 'Value', 'Parte': 'Share', 'Preço hoje': 'Price today', 'Valor hoje': 'Value today', '% do patrimônio': '% of net worth', '% do que aparece': '% of what is shown',
   'Clique em uma categoria para tirar ou voltar.': 'Click a class to remove it or bring it back.', 'Tirar do gráfico e da lista': 'Remove from the chart and the list', 'Voltar ao gráfico e à lista': 'Bring back to the chart and the list',
+  'Reportar problema': 'Report a problem', 'Escrever para {0}': 'Write to {0}', 'Problema no Meu Patrimônio {0}': 'Problem in My Net Worth {0}', 'O que aconteceu:': 'What happened:', 'O que eu estava fazendo:': 'What I was doing:',
+  'Não envie o arquivo .money, a senha nem a chave do Bitcoin.': 'Do not send your .money file, your password or your Bitcoin key.',
   'Mostrando {0} de {1}.': 'Showing {0} of {1}.', 'Mostrar tudo': 'Show all', 'Todas as categorias estão desligadas.': 'All classes are turned off.',
   'no extrato: {0}': 'on statement: {0}',
   'Ainda não há posições. Abra o seu arquivo .money ou comece por um dos botões acima.': 'No holdings yet. Open your .money file or start with one of the buttons above.',

@@ -485,16 +485,24 @@ const ATRIBUTOS = ['aria-label', 'title', 'placeholder'];
 const FIXOS = [...document.querySelectorAll('[data-t]')].map((e) => [e, e.innerHTML]);
 const FIXOS_ATR = ATRIBUTOS.flatMap((a) => [...document.querySelectorAll(`main [${a}], dialog [${a}]`)].filter((e) => !e.closest('.idioma')).map((e) => [e, a, e.getAttribute(a)]));
 const TITULO = document.title;
+// Abre o programa de e-mail de quem clicou; o portal não envia nada. O endereço é montado aqui para robôs de spam não o acharem pronto na página.
+function prepararContato() {
+  const email = ['almeidascvn', 'gmail.com'].join('@'), assunto = t`Problema no Meu Patrimônio ${$('versao').textContent}`;
+  const corpo = [t('O que aconteceu:'), '', '', t('O que eu estava fazendo:'), '', '', t('Não envie o arquivo .money, a senha nem a chave do Bitcoin.')].join('\r\n');
+  $('reportar').href = `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+  $('reportar').title = t`Escrever para ${email}`;
+}
 function aplicarIdioma(novo) {
   mudarIdioma(novo);
   document.documentElement.lang = idiomaAtual() === 'en' ? 'en' : 'pt-BR'; document.title = t(TITULO);
   for (const [e, texto] of FIXOS) e.innerHTML = t(texto);
   for (const [e, a, texto] of FIXOS_ATR) e.setAttribute(a, t(texto));
   for (const b of document.querySelectorAll('[data-idioma]')) b.setAttribute('aria-pressed', b.dataset.idioma === idiomaAtual());
-  mostrarOlho(); avisar('');
+  mostrarOlho(); prepararContato(); avisar('');
   if (carteira) desenhar();
 }
 for (const b of document.querySelectorAll('[data-idioma]')) b.onclick = () => { localStorage.setItem('idioma', b.dataset.idioma); aplicarIdioma(b.dataset.idioma); };
+prepararContato();
 if (localStorage.getItem('idioma') === 'en') aplicarIdioma('en');
 const abas = [...document.querySelectorAll('[role=tab]')];
 for (const [i, t] of abas.entries()) {

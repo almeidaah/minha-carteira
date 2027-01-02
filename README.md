@@ -13,6 +13,7 @@ There is no sign-up and no database. The page always opens empty and only shows 
 - **Hide amounts**: the eye button blurs every net worth figure.
 - **Tips**: the **?** button on each card explains how to import.
 - **Total in reais, euros or dollars**: the **R$ | € | US$** button, next to "My net worth", shows the total in the currency you choose, at the day's rate. Cards, chart, table and History do not change. The browser remembers your last choice.
+- **Report a problem**: the button in the footer opens an email in your own mail app. The page sends nothing by itself.
 - **Portuguese and English**: the **PT | EN** button, at the top, switches the language instantly without losing what is open. The same `.money` file works in both.
 
 ## Where the data comes from
